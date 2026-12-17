@@ -1,1 +1,72 @@
+const FULL_MENU_CATALOG = [
+  // Meal Boxes
+  "5 Course Meal", "Chatpata Meal", "Fries Meal", "Momo Meal", "So Sweet Meal", "Pure Jain Meal",
+  // Best Value Combos
+  "Best Seller Combo", "Must Try Combo", "Best Value Meal", "Kuch Thanda Ho Jaye",
+  "Kuch Mitha Ho Jaye", "Frankie Combo", "Farali Combo", "Sandwich Combo", "Pizza Combo",
+  // Burgers
+  "Cheese Patty & Paneer Patty Burger", "Paneer Patty Burger", "Cheese Patty Burger",
+  "Gabbar Cheese Burger", "Dabangg Cheese Burger", "Masaledaar Burger",
+  "Pure Jain Burger", "Chatpata Burger", "Burger",
+  // Starters & Momos
+  "Garlic Bread Platter", "Cheese Garlic Bread", "Cheese Biscuit Pie", "Cheese Timepass",
+  "Cheese Kurkure Momos", "Paneer Kurkure Momos", "Veg Kurkure Momos", "Kurkure Momos",
+  // Fries & Frankie
+  "Cheesy Loaded Fries", "Masaledaar Fries", "Jain Banana Fries", "Salted Fries", "French Fries", "Fries",
+  "Crunchy Cheese Lava Frankie", "Crunchy Paneer Patakha Frankie", "Crunchy Veg Frankie", "Frankie", "Franky",
+  // Fast Special
+  "Sabudana Khichadi", "Sabudana Vada", "Sabudana Wada",
+  // Sandwiches & Pizzas
+  "Melting Cheese Sandwich", "Cheese Paneer Grill Sandwich", "Chatpata Cheese Grill",
+  "Bombay Veg. Cheese Grill", "Bombay Veg. Sandwich", "Bread Butter Jam", "Bread Butter", "Sandwich",
+  "Shahi Cheese Paneer", "Farmhouse", "Margherita", "Pizza",
+  // Beverages, Shakes & Desserts
+  "Farali Cold Coco", "Choco Coco", "Cold Coffee", "Cold Coffie", "Lassi", "Mojito",
+  "Vanilla Shake", "Strawberry Shake", "Mango Shake", "Choco Chips Shake",
+  "Oreo Shake", "KitKat Shake", "Nutella Shake", "Biscoff Shake", "Brownie Shake", "Thickshake", "Milkshake",
+  "Loaded Brownie", "Choco Brownie", "Choco Lava", "Blueberry Muffin", "Chocochip Muffin", "Muffin",
+  // Add-Ons
+  "Veg Patty", "Cheese Slice", "Extra Dip"
+].sort((a, b) => b.length - a.length); // Longest/most specific names match first
 
+function detectDishesFromBillText(rawText) {
+  const lines = String(rawText || "")
+    .split(/\r?\n/)
+    .map(line => line.replace(/[|•*]/g, " ").replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+
+  const detected = [];
+  const seenKeys = new Set();
+
+  for (const line of lines) {
+    const lower = line.toLowerCase();
+
+    // Look for quantity patterns like "2 x", "x2", "2 pcs", or leading/trailing small integers
+    const qtyMatch =
+      line.match(/\b(\d{1,2})\s*(?:x|pcs?|pc|nos?|no)?\b/i) ||
+      line.match(/(?:x|\*)\s*(\d{1,2})\b/i);
+    const qty = qtyMatch ? Math.max(1, Math.min(30, Number(qtyMatch[1]))) : 1;
+
+    for (const menuItem of FULL_MENU_CATALOG) {
+      if (lower.includes(menuItem.toLowerCase())) {
+        const key = `${menuItem.toLowerCase()}__${qty}`;
+        if (!seenKeys.has(key)) {
+          seenKeys.add(key);
+          detected.push({
+            name: menuItem,
+            qty,
+            status: "PREPARING"
+          });
+        }
+        break;
+      }
+    }
+  }
+
+  const totalMatches = [
+    ...String(rawText || "").matchAll(/(?:grand\s*total|net\s*payable|total\s*amt|total|amount|rs\.?|₹)\s*[:\-]?\s*(\d+(?:\.\d{1,2})?)/gi)
+  ];
+  const total = totalMatches.length ? Number(totalMatches[totalMatches.length - 1][1]) : 0;
+
+  return { dishes: detected, total };
+}
