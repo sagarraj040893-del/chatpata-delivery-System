@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chatpata — Auto-Bill KOT, Live Tracking &amp; Delivery</title>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      margin: 0;
+      padding-bottom: 60px;
+    }
+    header {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 13px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    header h1 { margin: 0; font-size: 17px; }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      background: #1e293b;
+      color: #cbd5e1;
+    }
+    .tab-btn.active { background: #ea580c; color: #ffffff; }
+    .container { max-width: 1140px; margin: 16px auto; padding: 0 14px; }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 840px) { .grid-2 { grid-template-columns: 1fr; } }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 13px;
+      font-family: inherit;
+      margin-bottom: 8px;
+    }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-orange { background: #ea580c; color: #ffffff; }
+    .btn-green { background: #16a34a; color: #ffffff; }
+    .btn-blue { background: #2563eb; color: #ffffff; }
+    .btn-dark { background: #0f172a; color: #ffffff; }
+    .btn-light { background: #e2e8f0; color: #0f172a; }
+    .order-card {
+      border: 1px solid #cbd5e1;
+      border-left: 5px solid #ea580c;
+      border-radius: 12px;
+      padding: 14px;
+      background: #f8fafc;
+      margin-bottom: 12px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: #ffedd5;
+      color: #9a3412;
+    }
+    .dish-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 10px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      font-size: 13px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .checklist-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 8px;
+    }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      margin: 4px 0;
+      font-weight: 600;
+    }
+    .check-item input[type="checkbox"] { width: auto; margin: 0; }
+    .bill-thumb {
+      max-width: 100%;
+      max-height: 210px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      margin-top: 6px;
+    }
+    .qr-box {
+      text-align: center;
+      padding: 12px;
+      background: #ffffff;
+      border: 1px dashed #2563eb;
+      border-radius: 10px;
+      margin-top: 8px;
+    }
+    .toast {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      display: none;
+      z-index: 60;
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <header>
+    <div>
+      <h1 id="storeHeaderTitle">Chatpata — Auto-Bill KOT &amp; Live Delivery</h1>
+      <div style="font-size:11px;color:#cbd5e1;">Real-Time Sync: Active</div>
+    </div>
+    <div class="tabs" id="navTabs">
+      <button type="button" class="tab-btn active" id="tabManager">Manager</button>
+      <button type="button" class="tab-btn" id="tabKitchen">Kitchen</button>
+      <button type="button" class="tab-btn" id="tabDelivery">Delivery Boy</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- CUSTOMER TRACKING VIEW (?track=ORD-...) -->
+    <div id="customerTrackView" style="display:none;"></div>
+
+    <!-- MANAGER VIEW -->
+    <div id="managerView">
+      <div class="grid-2">
+        <div class="card">
+          <h2 style="margin:0 0 8px;font-size:16px;">1. Click Bill Photo → Auto-Detect Dishes &amp; Generate KOT</h2>
+          <label style="font-size:12px;font-weight:700;">Click / Upload Invoice or Bill Photo</label>
+          <input type="file" id="billPhotoInput" accept="image/*" capture="environment" />
+          <div id="ocrStatus" style="font-size:12px;color:#2563eb;font-weight:700;margin-bottom:6px;"></div>
+          <img id="billPreviewImg" class="bill-thumb" style="display:none;" alt="Bill Preview" />
+
+          <input type="text" id="ordCustName" placeholder="Customer Name *" />
+          <input type="tel" id="ordCustPhone" placeholder="Customer Mobile *" />
+          <input type="text" id="ordWaLoc" placeholder="WhatsApp Current Location Link (from customer)" />
+          <input type="number" id="ordTotal" placeholder="Bill Total Amount (₹)" />
+
+          <div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px;background:#f8fafc;margin-bottom:8px;">
+            <b style="font-size:12px;">Detected / Order Dishes (Auto-detected + quick edit)</b>
+            <div style="display:flex;gap:6px;margin-top:6px;">
+              <input type="text" id="manualDishName" placeholder="Add/correct dish name..." style="margin-bottom:0;" />
+              <input type="number" id="manualDishQty" value="1" min="1" style="width:72px;margin-bottom:0;" />
+              <button type="button" class="btn btn-dark" id="addDishBtn">+ Add</button>
+            </div>
+            <div id="draftDishesList" style="margin-top:8px;font-size:12px;"></div>
+            <div id="draftChecklistPreview" class="checklist-box" style="display:none;"></div>
+          </div>
+
+          <textarea id="ordNotes" rows="2" placeholder="Order note (optional)"></textarea>
+          <button type="button" class="btn btn-green" id="createOrderBtn" style="width:100%;padding:11px;font-size:14px;">Create Bill &amp; Push Live KOT</button>
+        </div>
+
+        <div>
+          <div class="card">
+            <h2 style="margin:0 0 8px;font-size:16px;">Manager Only: Store UPI QR Settings</h2>
+            <p style="margin:0 0 8px;font-size:12px;color:#64748b;">Only Manager can set/modify Store Name &amp; UPI ID; Delivery Boy only generates QRs.</p>
+            <input type="text" id="cfgStoreName" placeholder="Store Name" />
+            <input type="text" id="cfgUpiId" placeholder="Store UPI ID (e.g. paytm.stvn933@pty)" />
+            <input type="password" id="cfgPin" placeholder="Manager PIN (default: 1234)" />
+            <button type="button" class="btn btn-orange" id="saveUpiBtn" style="width:100%;">Save Store UPI Settings</button>
+          </div>
+
+          <div class="card">
+            <h2 style="margin:0 0 6px;font-size:16px;">Role &amp; View Shortcuts</h2>
+            <div id="roleShortcutsBox" style="font-size:12px;line-height:1.8;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin:0 0 8px;font-size:16px;">Live Orders, WhatsApp Drop Pins &amp; Rider GPS</h2>
+        <div id="managerOrdersList"></div>
+      </div>
+    </div>
+
+    <!-- KITCHEN VIEW -->
+    <div id="kitchenView" style="display:none;">
+      <div class="card">
+        <h2 style="margin:0 0 4px;font-size:17px;">Kitchen KOT &amp; Compulsory Packing Checklists</h2>
+        <p style="margin:0 0 10px;font-size:12px;color:#64748b;">Update each dish individually (Preparing → Ready → Packed) and verify all mandatory packing items.</p>
+        <div id="kitchenOrdersList"></div>
+      </div>
+    </div>
+
+    <!-- DELIVERY BOY VIEW -->
+    <div id="deliveryView" style="display:none;">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <div>
+            <h2 style="margin:0;font-size:17px;">Delivery Boy Console</h2>
+            <p style="margin:2px 0 0;font-size:12px;color:#64748b;">View WhatsApp drop pin, share live GPS, calculate cash return, or generate UPI QR.</p>
+          </div>
+          <span id="gpsLiveBadge" class="badge">GPS Standby</span>
+        </div>
+        <div id="deliveryOrdersList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "chatpata_realtime_kot_delivery_v1";
+    const CHANNEL_NAME = "chatpata_realtime_channel_v1";
+    const params = new URLSearchParams(window.location.search);
+    const TRACK_ID = (params.get("track") || "").trim();
+    const INITIAL_VIEW = ["manager", "kitchen", "delivery"].includes((params.get("view") || "").toLowerCase())
+      ? params.get("view").toLowerCase()
+      : "manager";
+
+    const KNOWN_DISH_KEYWORDS = [
+      "Chatpata Burger", "Pure Jain Burger", "Masaledaar Burger", "Dabangg Cheese Burger", "Gabbar Cheese Burger",
+      "Cheese Patty Burger", "Paneer Patty Burger", "Burger",
+      "Margherita", "Farmhouse", "Shahi Cheese Paneer", "Pizza",
+      "Bread Butter", "Bombay Veg. Sandwich", "Cheese Grill Sandwich", "Melting Cheese Sandwich", "Sandwich",
+      "Crunchy Veg Frankie", "Crunchy Paneer Patakha Frankie", "Crunchy Cheese Lava Frankie", "Frankie", "Franky",
+      "Biscuit Pie", "Sabudana Vada", "Sabudana Wada", "Sabudana Khichadi",
+      "Cold Coffee", "Cold Coffie", "Cold Coco", "Coco", "Milkshake", "Thickshake", "Mojito",
+      "Lassi", "Choco Lava", "Brownie", "Kurkure Momos", "Garlic Bread", "French Fries", "Fries"
+    ];
+
+    const rtChannel = ("BroadcastChannel" in window) ? new BroadcastChannel(CHANNEL_NAME) : null;
+
+    function loadState() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (parsed && Array.isArray(parsed.orders)) return parsed;
+      } catch (_) {}
+      return { storeName: "Chatpata", upiId: "paytm.stvn933@pty", managerPin: "1234", orders: [] };
+    }
+
+    let appState = loadState();
+    let draftDishes = [];
+    let draftBillPhotoUrl = "";
+    let gpsWatchId = null;
+
+    function saveAndBroadcast() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      if (rtChannel) rtChannel.postMessage({ type: "STATE_UPDATED", state: appState });
+      renderAllViews();
+    }
+
+    if (rtChannel) {
+      rtChannel.onmessage = (ev) => {
+        if (ev.data && ev.data.type === "STATE_UPDATED" && ev.data.state) {
+          appState = ev.data.state;
+          renderAllViews();
+        }
+      };
+    }
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === STORAGE_KEY && e.newValue) {
+        try {
+          appState = JSON.parse(e.newValue);
+          renderAllViews();
+        } catch (_) {}
+      }
+    });
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => { el.style.display = "none"; }, 2600);
+    }
+
+    function computeChecklist(items) {
+      const counts = {};
+      const add = (label, qty) => {
+        if (!qty || qty <= 0) return;
+        counts[label] = (counts[label] || 0) + qty;
+      };
+      (items || []).forEach((it) => {
+        const name = String(it.name || "").toLowerCase();
+        const q = Number(it.qty || 1);
+        if (name.includes("burger")) add("Ketchup Sachet", 2 * q);
+        if (name.includes("pizza")) {
+          add("Ketchup Sachet", 3 * q);
+          add("Oregano Sachet", 1 * q);
+          add("Chilli Flakes Sachet", 1 * q);
+        }
+        if (name.includes("sandwich")) {
+          add("Ketchup Sachet", 4 * q);
+          add("Green Chutney", 1 * q);
+        }
+        if (name.includes("frankie") || name.includes("franky") || name.includes("wrap")) {
+          add("Ketchup Sachet", 2 * q);
+        }
+        if (name.includes("biscuit pie") || name.includes("sabudana wada") || name.includes("sabudana vada")) {
+          add("Green Chutney", 1 * q);
+        }
+        if (name.includes("cold coffee") || name.includes("cold coffie") || name.includes("coco") || name.includes("milkshake") || name.includes("mojito")) {
+          add("Small Straw", 1 * q);
+        }
+        if (name.includes("thickshake") || name.includes("thick shake")) {
+          add("Big Straw", 1 * q);
+          add("Big Spoon", 1 * q);
+        }
+        if (name.includes("lassi") || name.includes("khichadi") || name.includes("khichdi")) {
+          add("Big Spoon", 1 * q);
+        }
+        if (name.includes("choco lava") || name.includes("brownie")) {
+          add("Small Spoon", 1 * q);
+        }
+      });
+      return Object.keys(counts).map((k) => ({ label: k, qty: counts[k], checked: false }));
+    }
+
+    function detectDishesFromOcrText(rawText) {
+      const lines = String(rawText || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      const found = [];
+
+      lines.forEach((line) => {
+        const lower = line.toLowerCase();
+        const qtyMatch = line.match(/(?:\b|x)(\d{1,2})(?:\b|x)/i);
+        const qty = qtyMatch ? Math.max(1, Math.min(30, Number(qtyMatch[1]))) : 1;
+
+        for (const kw of KNOWN_DISH_KEYWORDS) {
+          if (lower.includes(kw.toLowerCase())) {
+            const cleanName = line.replace(/[₹$]/g, "").replace(/\b\d+(\.\d{1,2})?\b/g, "").trim();
+            found.push({
+              name: cleanName.length >= 3 && cleanName.length <= 55 ? cleanName : kw,
+              qty,
+              status: "PREPARING"
+            });
+            break;
+          }
+        }
+      });
+
+      const amtMatches = [...String(rawText || "").matchAll(/(?:total|grand|net|amount|rs\.?|₹)\s*[:\-]?\s*(\d+(?:\.\d{1,2})?)/gi)];
+      const detectedTotal = amtMatches.length ? Number(amtMatches[amtMatches.length - 1][1]) : 0;
+      return { dishes: found, total: detectedTotal };
+    }
+
+    document.getElementById("billPhotoInput").onchange = async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        draftBillPhotoUrl = ev.target.result;
+        const img = document.getElementById("billPreviewImg");
+        img.src = draftBillPhotoUrl;
+        img.style.display = "block";
+      };
+      reader.readAsDataURL(file);
+
+      const statusEl = document.getElementById("ocrStatus");
+      statusEl.textContent = "Auto-detecting dishes from bill photo...";
+      try {
+        const result = await Tesseract.recognize(file, "eng");
+        const { dishes, total } = detectDishesFromOcrText(result.data.text || "");
+        if (dishes.length) {
+          draftDishes = dishes;
+          renderDraft();
+          statusEl.textContent = `Auto-detected ${dishes.length} dish(es). Review or adjust below.`;
+        } else {
+          statusEl.textContent = "No known dish names read clearly—add or edit dishes below.";
+        }
+        if (total > 0 && !document.getElementById("ordTotal").value) {
+          document.getElementById("ordTotal").value = total;
+        }
+      } catch (_) {
+        statusEl.textContent = "OCR unavailable offline—add dishes manually below.";
+      }
+    };
+
+    function renderDraft() {
+      const el = document.getElementById("draftDishesList");
+      el.innerHTML = draftDishes.map((d, idx) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #e2e8f0;gap:6px;">
+          <span><b>${d.name}</b> × ${d.qty}</span>
+          <div style="display:flex;gap:4px;">
+            <button type="button" class="btn btn-light" onclick="stepDraftQty(${idx}, -1)">-</button>
+            <button type="button" class="btn btn-light" onclick="stepDraftQty(${idx}, 1)">+</button>
+            <button type="button" class="btn btn-light" onclick="removeDraftDish(${idx})">×</button>
+          </div>
+        </div>
+      `).join("") || `<span style="color:#64748b;">No dishes added yet.</span>`;
+
+      const cl = computeChecklist(draftDishes);
+      const box = document.getElementById("draftChecklistPreview");
+      if (!cl.length) {
+        box.style.display = "none";
+      } else {
+        box.style.display = "block";
+        box.innerHTML = `<b style="font-size:12px;">Compulsory Kitchen Packing Checklist:</b><br>` +
+          cl.map((c) => `<span style="display:inline-block;margin:3px 8px 0 0;font-size:12px;">• ${c.qty} × ${c.label}</span>`).join("");
+      }
+    }
+
+    function stepDraftQty(idx, delta) {
+      if (!draftDishes[idx]) return;
+      draftDishes[idx].qty = Math.max(1, draftDishes[idx].qty + delta);
+      renderDraft();
+    }
+
+    function removeDraftDish(idx) {
+      draftDishes.splice(idx, 1);
+      renderDraft();
+    }
+
+    document.getElementById("addDishBtn").onclick = () => {
+      const name = document.getElementById("manualDishName").value.trim();
+      const qty = Math.max(1, Number(document.getElementById("manualDishQty").value || 1));
+      if (!name) return showToast("Enter dish name.");
+      draftDishes.push({ name, qty, status: "PREPARING" });
+      document.getElementById("manualDishName").value = "";
+      document.getElementById("manualDishQty").value = "1";
+      renderDraft();
+    };
+
+    document.getElementById("createOrderBtn").onclick = () => {
+      if (!draftDishes.length) return showToast("Add or detect at least one dish.");
+      const orderId = "ORD-" + Math.floor(100000 + Math.random() * 900000);
+      const newOrder = {
+        id: orderId,
+        createdAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        status: "PREPARING",
+        customerName: document.getElementById("ordCustName").value.trim() || "Customer",
+        customerPhone: document.getElementById("ordCustPhone").value.trim(),
+        whatsappLocation: document.getElementById("ordWaLoc").value.trim(),
+        billPhotoUrl: draftBillPhotoUrl,
+        items: draftDishes.slice(),
+        checklist: computeChecklist(draftDishes),
+        totalAmount: Number(document.getElementById("ordTotal").value || 0),
+        riderCoords: null,
+        cashCollected: 0,
+        cashReturned: 0,
+        notes: document.getElementById("ordNotes").value.trim()
+      };
+      appState.orders.unshift(newOrder);
+      draftDishes = [];
+      draftBillPhotoUrl = "";
+      document.getElementById("billPreviewImg").style.display = "none";
+      document.getElementById("ocrStatus").textContent = "";
+      document.getElementById("ordCustName").value = "";
+      document.getElementById("ordCustPhone").value = "";
+      document.getElementById("ordWaLoc").value = "";
+      document.getElementById("ordTotal").value = "";
+      document.getElementById("ordNotes").value = "";
+      renderDraft();
+      saveAndBroadcast();
+      showToast(`Order ${orderId} pushed live!`);
+    };
+
+    document.getElementById("saveUpiBtn").onclick = () => {
+      const pin = document.getElementById("cfgPin").value.trim();
+      if (pin !== (appState.managerPin || "1234")) {
+        return showToast("Manager PIN incorrect (default: 1234).");
+      }
+      appState.storeName = document.getElementById("cfgStoreName").value.trim() || appState.storeName;
+      appState.upiId = document.getElementById("cfgUpiId").value.trim() || appState.upiId;
+      saveAndBroadcast();
+      showToast("Store UPI QR settings saved");
+    };
+
+    function setDishStatus(orderId, idx, status) {
+      const ord = appState.orders.find((o) => o.id === orderId);
+      if (!ord || !ord.items[idx]) return;
+      ord.items[idx].status = status;
+      saveAndBroadcast();
+    }
+
+    function toggleCheckItem(orderId, idx) {
+      const ord = appState.orders.find((o) => o.id === orderId);
+      if (!ord || !ord.checklist[idx]) return;
+      ord.checklist[idx].checked = !ord.checklist[idx].checked;
+      saveAndBroadcast();
+    }
+
+    function setOrderStatus(orderId, status) {
+      const ord = appState.orders.find((o) => o.id === orderId);
+      if (!ord) return;
+      if (status === "READY" && ord.checklist.some((c) => !c.checked)) {
+        return showToast("Tick all compulsory packing items first!");
+      }
+      ord.status = status;
+      if (status === "DELIVERED") stopGps();
+      saveAndBroadcast();
+      showToast(`${orderId} → ${status}`);
+    }
+
+    function startRiderGps(orderId) {
+      if (!navigator.geolocation) return showToast("GPS not supported.");
+      stopGps();
+      setOrderStatus(orderId, "OUT_FOR_DELIVERY");
+      document.getElementById("gpsLiveBadge").textContent = "GPS Sharing Live";
+      gpsWatchId = navigator.geolocation.watchPosition((pos) => {
+        const lat = Number(pos.coords.latitude.toFixed(6));
+        const lng = Number(pos.coords.longitude.toFixed(6));
+        document.getElementById("gpsLiveBadge").textContent = `Live: ${lat}, ${lng}`;
+        const ord = appState.orders.find((o) => o.id === orderId);
+        if (ord) {
+          ord.riderCoords = { lat, lng };
+          saveAndBroadcast();
+        }
+      }, () => {}, { enableHighAccuracy: true, maximumAge: 4000 });
+    }
+
+    function stopGps() {
+      if (gpsWatchId !== null && navigator.geolocation) {
+        navigator.geolocation.clearWatch(gpsWatchId);
+        gpsWatchId = null;
+      }
+      document.getElementById("gpsLiveBadge").textContent = "GPS Standby";
+    }
+
+    function showQrForOrder(orderId, amount) {
+      const upiUrl = `upi://pay?pa=${encodeURIComponent(appState.upiId)}&pn=${encodeURIComponent(appState.storeName)}&am=${Number(amount).toFixed(2)}&cu=INR&tn=${encodeURIComponent(orderId)}`;
+      const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(upiUrl)}`;
+      const box = document.getElementById(`qr-${orderId}`);
+      if (box) {
+        box.innerHTML = `<div class="qr-box"><b>Pay ₹${Number(amount).toFixed(2)}</b><br><span style="font-size:11px;color:#475569;">UPI: ${appState.upiId}</span><br><img src="${qrSrc}" style="margin-top:8px;width:150px;height:150px;" alt="UPI QR" /></div>`;
+      }
+    }
+
+    function saveCashPayment(orderId, totalAmount) {
+      const ord = appState.orders.find((o) => o.id === orderId);
+      if (!ord) return;
+      const collected = Number(document.getElementById(`cash-${orderId}`).value || 0);
+      ord.cashCollected = collected;
+      ord.cashReturned = Math.max(0, collected - Number(totalAmount || 0));
+      saveAndBroadcast();
+      showToast(`Return amount: ₹${ord.cashReturned.toFixed(2)}`);
+    }
+
+    function buildOrderCard(o, roleView) {
+      const base = window.location.href.split("?")[0];
+      const trackUrl = `${base}?track=${o.id}`;
+      const waLink = o.whatsappLocation ? ` • <a href="${o.whatsappLocation}" target="_blank" rel="noopener" style="color:#16a34a;font-weight:700;">WhatsApp Drop Location</a>` : "";
+      const riderLink = o.riderCoords ? ` • <a href="https://www.google.com/maps?q=${o.riderCoords.lat},${o.riderCoords.lng}" target="_blank" rel="noopener" style="color:#2563eb;font-weight:700;">Live Rider Location</a>` : "";
+      const billImg = o.billPhotoUrl ? `<img src="${o.billPhotoUrl}" class="bill-thumb" alt="Bill Preview" />` : "";
+
+      const dishesHtml = (o.items || []).map((d, idx) => `
+        <div class="dish-row">
+          <span><b>${d.name}</b> × ${d.qty} <span class="badge">${d.status || "PREPARING"}</span></span>
+          ${roleView === "kitchen" || roleView === "manager" ? `
+            <div style="display:flex;gap:4px;">
+              <button type="button" class="btn btn-light" onclick="setDishStatus('${o.id}', ${idx}, 'PREPARING')">Preparing</button>
+              <button type="button" class="btn btn-blue" onclick="setDishStatus('${o.id}', ${idx}, 'READY')">Ready</button>
+              <button type="button" class="btn btn-green" onclick="setDishStatus('${o.id}', ${idx}, 'PACKED')">Packed</button>
+            </div>` : ""}
+        </div>
+      `).join("");
+
+      const checklistHtml = (roleView === "kitchen" || roleView === "manager") && (o.checklist || []).length
+        ? `<div class="checklist-box"><b style="font-size:12px;">Compulsory Packing Checklist:</b>` +
+          o.checklist.map((c, idx) => `
+            <label class="check-item">
+              <input type="checkbox" ${c.checked ? "checked" : ""} onchange="toggleCheckItem('${o.id}', ${idx})" />
+              <span>${c.qty} × ${c.label}</span>
+            </label>
+          `).join("") + `</div>`
+        : "";
+
+      const deliveryBox = roleView === "delivery" || roleView === "manager" ? `
+        <div style="margin-top:10px;padding:10px;background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+            <button type="button" class="btn btn-orange" onclick="startRiderGps('${o.id}')">Start Delivery &amp; Share Live GPS</button>
+            <button type="button" class="btn btn-blue" onclick="showQrForOrder('${o.id}', ${o.totalAmount})">Generate Payment QR</button>
+            <button type="button" class="btn btn-green" onclick="setOrderStatus('${o.id}', 'DELIVERED')">Mark Delivered (Close Link)</button>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <input type="number" id="cash-${o.id}" value="${o.cashCollected || ""}" placeholder="Cash Collected (₹)" style="width:155px;margin-bottom:0;" />
+            <button type="button" class="btn btn-dark" onclick="saveCashPayment('${o.id}', ${o.totalAmount})">Calculate Return</button>
+            <span style="font-size:12px;font-weight:700;">Return: ₹${Number(o.cashReturned || 0).toFixed(2)}</span>
+          </div>
+          <div id="qr-${o.id}"></div>
+        </div>` : "";
+
+      return `
+        <div class="order-card">
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+            <div><b>${o.id}</b> • <span class="badge">${o.status}</span></div>
+            <b>₹${Number(o.totalAmount).toFixed(2)}</b>
+          </div>
+          <div style="font-size:12px;margin-top:4px;"><b>${o.customerName}</b> (${o.customerPhone}) • ${o.createdAt}${waLink}${riderLink}</div>
+          <div style="font-size:11px;margin:4px 0;">Customer Tracking Link: <a href="${trackUrl}" target="_blank" rel="noopener">${trackUrl}</a></div>
+          ${billImg}
+          <div style="margin-top:8px;">${dishesHtml}</div>
+          ${checklistHtml}
+          ${roleView === "kitchen" ? `<div style="margin-top:8px;"><button type="button" class="btn btn-green" onclick="setOrderStatus('${o.id}', 'READY')">Mark Order Ready</button></div>` : ""}
+          ${deliveryBox}
+        </div>
+      `;
+    }
+
+    function switchTab(tab) {
+      document.getElementById("tabManager").classList.toggle("active", tab === "manager");
+      document.getElementById("tabKitchen").classList.toggle("active", tab === "kitchen");
+      document.getElementById("tabDelivery").classList.toggle("active", tab === "delivery");
+      document.getElementById("managerView").style.display = tab === "manager" ? "block" : "none";
+      document.getElementById("kitchenView").style.display = tab === "kitchen" ? "block" : "none";
+      document.getElementById("deliveryView").style.display = tab === "delivery" ? "block" : "none";
+    }
+
+    document.getElementById("tabManager").onclick = () => switchTab("manager");
+    document.getElementById("tabKitchen").onclick = () => switchTab("kitchen");
+    document.getElementById("tabDelivery").onclick = () => switchTab("delivery");
+
+    function renderAllViews() {
+      document.getElementById("storeHeaderTitle").textContent = `${appState.storeName} — Auto-Bill KOT & Live Delivery`;
+      document.getElementById("cfgStoreName").value = appState.storeName || "";
+      document.getElementById("cfgUpiId").value = appState.upiId || "";
+
+      const base = window.location.href.split("?")[0];
+      document.getElementById("roleShortcutsBox").innerHTML = `
+        <div><b>Manager View:</b> <a href="${base}?view=manager">${base}?view=manager</a></div>
+        <div><b>Kitchen View:</b> <a href="${base}?view=kitchen">${base}?view=kitchen</a></div>
+        <div><b>Delivery Boy View:</b> <a href="${base}?view=delivery">${base}?view=delivery</a></div>
+      `;
+
+      if (TRACK_ID) {
+        document.getElementById("navTabs").style.display = "none";
+        document.getElementById("managerView").style.display = "none";
+        document.getElementById("kitchenView").style.display = "none";
+        document.getElementById("deliveryView").style.display = "none";
+        const box = document.getElementById("customerTrackView");
+        box.style.display = "block";
+        const ord = appState.orders.find((o) => o.id === TRACK_ID);
+        if (!ord) {
+          box.innerHTML = `<div class="card"><h2>Order Not Found</h2></div>`;
+        } else if (ord.status === "DELIVERED") {
+          box.innerHTML = `<div class="card"><h2>Order Delivered</h2><p>This order has been delivered. The tracking link is now closed.</p></div>`;
+        } else {
+          box.innerHTML = `<div class="card"><h2>Live Tracking — ${ord.id}</h2>${buildOrderCard(ord, "customer")}</div>`;
+        }
+        return;
+      }
+
+      document.getElementById("managerOrdersList").innerHTML = appState.orders.map((o) => buildOrderCard(o, "manager")).join("") || `<p style="font-size:13px;color:#64748b;">No orders yet.</p>`;
+      const kitList = appState.orders.filter((o) => ["PREPARING", "PENDING"].includes(o.status));
+      document.getElementById("kitchenOrdersList").innerHTML = kitList.map((o) => buildOrderCard(o, "kitchen")).join("") || `<p style="font-size:13px;color:#64748b;">No pending kitchen KOTs.</p>`;
+      const delList = appState.orders.filter((o) => o.status !== "DELIVERED");
+      document.getElementById("deliveryOrdersList").innerHTML = delList.map((o) => buildOrderCard(o, "delivery")).join("") || `<p style="font-size:13px;color:#64748b;">No active deliveries.</p>`;
+    }
+
+    switchTab(INITIAL_VIEW);
+    renderDraft();
+    renderAllViews();
+  </script>
+</body>
+</html>
