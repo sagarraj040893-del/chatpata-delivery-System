@@ -3,21 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Chatpata — Auto-Bill KOT, Live Tracking &amp; Delivery</title>
+  <title>Chatpata — GitHub Ordering, Auto-Bill KOT &amp; Live Delivery</title>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     * { box-sizing: border-box; }
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #f1f5f9;
+      background: #f8fafc;
       color: #0f172a;
       margin: 0;
-      padding-bottom: 60px;
+      padding-bottom: 64px;
     }
     header {
       background: #0f172a;
       color: #ffffff;
-      padding: 13px 18px;
+      padding: 14px 20px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -27,9 +27,10 @@
       top: 0;
       z-index: 30;
     }
-    header h1 { margin: 0; font-size: 17px; }
-    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-    .tab-btn {
+    header h1 { margin: 0; font-size: 18px; }
+    header p { margin: 2px 0 0; font-size: 11px; color: #cbd5e1; }
+    .nav-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .nav-btn {
       border: none;
       border-radius: 8px;
       padding: 7px 12px;
@@ -39,8 +40,13 @@
       background: #1e293b;
       color: #cbd5e1;
     }
-    .tab-btn.active { background: #ea580c; color: #ffffff; }
-    .container { max-width: 1140px; margin: 16px auto; padding: 0 14px; }
+    .nav-btn.active { background: #e11d48; color: #ffffff; }
+    .container { max-width: 1180px; margin: 18px auto; padding: 0 16px; }
+    .grid-2 { display: grid; grid-template-columns: 1.6fr 1fr; gap: 18px; align-items: start; }
+    .grid-equal { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+    @media (max-width: 900px) {
+      .grid-2, .grid-equal { grid-template-columns: 1fr; }
+    }
     .card {
       background: #ffffff;
       border: 1px solid #e2e8f0;
@@ -48,8 +54,9 @@
       padding: 16px;
       margin-bottom: 14px;
     }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    @media (max-width: 840px) { .grid-2 { grid-template-columns: 1fr; } }
+    .mode-switch { display: inline-flex; background: #f1f5f9; padding: 4px; border-radius: 10px; gap: 4px; }
+    .mode-btn { border: none; border-radius: 8px; padding: 7px 13px; font-size: 12px; font-weight: 700; cursor: pointer; background: transparent; color: #475569; }
+    .mode-btn.active { background: #e11d48; color: #ffffff; }
     input, select, textarea {
       width: 100%;
       padding: 9px 11px;
@@ -59,93 +66,31 @@
       font-family: inherit;
       margin-bottom: 8px;
     }
-    .btn {
-      border: none;
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-orange { background: #ea580c; color: #ffffff; }
+    .cat-section { margin-bottom: 18px; }
+    .cat-title { font-size: 15px; font-weight: 800; margin: 0 0 8px; padding-bottom: 5px; border-bottom: 2px solid #f1f5f9; }
+    .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+    .item-card { border: 1px solid #e2e8f0; border-radius: 12px; padding: 11px; background: #f8fafc; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+    .item-name { font-weight: 800; font-size: 13px; }
+    .item-desc { font-size: 11px; color: #475569; margin-top: 3px; line-height: 1.35; }
+    .btn { border: none; border-radius: 8px; padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-rose { background: #e11d48; color: #ffffff; }
     .btn-green { background: #16a34a; color: #ffffff; }
     .btn-blue { background: #2563eb; color: #ffffff; }
     .btn-dark { background: #0f172a; color: #ffffff; }
     .btn-light { background: #e2e8f0; color: #0f172a; }
-    .order-card {
-      border: 1px solid #cbd5e1;
-      border-left: 5px solid #ea580c;
-      border-radius: 12px;
-      padding: 14px;
-      background: #f8fafc;
-      margin-bottom: 12px;
-    }
-    .badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 800;
-      background: #ffedd5;
-      color: #9a3412;
-    }
-    .dish-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 7px 10px;
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      margin-bottom: 6px;
-      font-size: 13px;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .checklist-box {
-      background: #fffbeb;
-      border: 1px solid #fde68a;
-      border-radius: 10px;
-      padding: 10px;
-      margin-top: 8px;
-    }
-    .check-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      margin: 4px 0;
-      font-weight: 600;
-    }
+    .addon-list { display: grid; gap: 6px; margin-top: 8px; }
+    .addon-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; border: 1px solid #e2e8f0; border-radius: 9px; font-size: 12px; background: #f8fafc; }
+    .addon-row label { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 600; cursor: pointer; }
+    .addon-row input[type="checkbox"] { width: auto; margin: 0; }
+    .order-card { border: 1px solid #cbd5e1; border-left: 5px solid #e11d48; border-radius: 12px; padding: 14px; background: #f8fafc; margin-bottom: 12px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; background: #ffe4e6; color: #9f1239; }
+    .dish-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 6px; font-size: 13px; gap: 8px; flex-wrap: wrap; }
+    .checklist-box { background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 10px; margin-top: 8px; }
+    .check-item { display: flex; align-items: center; gap: 8px; font-size: 12px; margin: 4px 0; font-weight: 600; }
     .check-item input[type="checkbox"] { width: auto; margin: 0; }
-    .bill-thumb {
-      max-width: 100%;
-      max-height: 210px;
-      border-radius: 10px;
-      border: 1px solid #cbd5e1;
-      margin-top: 6px;
-    }
-    .qr-box {
-      text-align: center;
-      padding: 12px;
-      background: #ffffff;
-      border: 1px dashed #2563eb;
-      border-radius: 10px;
-      margin-top: 8px;
-    }
-    .toast {
-      position: fixed;
-      top: 14px;
-      right: 14px;
-      background: #0f172a;
-      color: #ffffff;
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 700;
-      display: none;
-      z-index: 60;
-    }
+    .bill-thumb { max-width: 100%; max-height: 200px; border-radius: 10px; border: 1px solid #cbd5e1; margin-top: 6px; }
+    .qr-box { text-align: center; padding: 12px; background: #ffffff; border: 1px dashed #2563eb; border-radius: 10px; margin-top: 8px; }
+    .toast { position: fixed; top: 14px; right: 14px; background: #0f172a; color: #ffffff; padding: 10px 14px; border-radius: 10px; font-size: 12px; font-weight: 700; display: none; z-index: 60; }
   </style>
 </head>
 <body>
@@ -153,39 +98,101 @@
 
   <header>
     <div>
-      <h1 id="storeHeaderTitle">Chatpata — Auto-Bill KOT &amp; Live Delivery</h1>
-      <div style="font-size:11px;color:#cbd5e1;">Real-Time Sync: Active</div>
+      <h1 id="headerStoreName">Chatpata — GitHub Ordering, KOT &amp; Delivery</h1>
+      <p>GitHub Pages • Real-Time Sync Across Tabs</p>
     </div>
-    <div class="tabs" id="navTabs">
-      <button type="button" class="tab-btn active" id="tabManager">Manager</button>
-      <button type="button" class="tab-btn" id="tabKitchen">Kitchen</button>
-      <button type="button" class="tab-btn" id="tabDelivery">Delivery Boy</button>
+    <div class="nav-group" id="mainNav">
+      <button type="button" class="nav-btn active" id="navCustomer">Customer Menu</button>
+      <button type="button" class="nav-btn" id="navManager">Manager &amp; Bill OCR</button>
+      <button type="button" class="nav-btn" id="navKitchen">Kitchen KOT</button>
+      <button type="button" class="nav-btn" id="navDelivery">Delivery Boy</button>
     </div>
   </header>
 
   <div class="container">
-    <!-- CUSTOMER TRACKING VIEW (?track=ORD-...) -->
+    <!-- CUSTOMER TRACKING LINK VIEW (?track=ORD-...) -->
     <div id="customerTrackView" style="display:none;"></div>
 
-    <!-- MANAGER VIEW -->
-    <div id="managerView">
+    <!-- 1. CUSTOMER MENU & ORDERING VIEW (NO PAYMENT SCREEN) -->
+    <div id="customerView">
       <div class="grid-2">
+        <div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+              <h2 style="margin:0;font-size:17px;">Menu</h2>
+              <div class="mode-switch">
+                <button type="button" class="mode-btn active" id="modeDeliveryBtn">Delivery</button>
+                <button type="button" class="mode-btn" id="modePickupBtn">Customer Pickup</button>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input type="search" id="searchInput" placeholder="Search burgers, pizzas, combos, shakes..." style="flex:1;min-width:180px;" />
+              <select id="categorySelect" style="width:auto;min-width:180px;"><option value="ALL">All Categories</option></select>
+            </div>
+            <div id="menuSections"></div>
+          </div>
+
+          <div class="card">
+            <h2 style="margin:0 0 6px;font-size:16px;">Live Orders &amp; Tracking Links</h2>
+            <div id="customerOrdersList"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <h2 style="margin:0 0 4px;font-size:16px;">Add-Ons</h2>
+            <div style="font-size:12px;color:#64748b;">Optional add-ons for your order</div>
+            <div class="addon-list" id="addonsContainer"></div>
+          </div>
+
+          <div class="card">
+            <h2 style="margin:0 0 8px;font-size:16px;">Your Cart (<span id="modeLabel">Delivery</span>)</h2>
+            <div id="cartItems" style="font-size:13px;color:#64748b;">Your cart is empty.</div>
+            <div style="margin-top:10px;font-size:13px;">
+              <div style="display:flex;justify-content:space-between;margin:4px 0;"><span>Items</span><b id="subtotalText">₹0.00</b></div>
+              <div style="display:flex;justify-content:space-between;margin:4px 0;"><span>Add-Ons</span><b id="addonsText">₹0.00</b></div>
+              <div style="display:flex;justify-content:space-between;margin:4px 0;" id="deliveryFeeRow"><span>Delivery Fee</span><b id="deliveryFeeText">₹30.00</b></div>
+              <div style="display:flex;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid #e2e8f0;font-size:15px;"><span>Total</span><b id="grandTotalText">₹0.00</b></div>
+            </div>
+
+            <hr style="border:none;border-top:1px solid #e2e8f0;margin:12px 0;" />
+            <input type="text" id="custName" placeholder="Your Name *" />
+            <input type="tel" id="custPhone" placeholder="Mobile Number *" />
+            <div id="deliveryFields">
+              <div style="display:flex;gap:8px;">
+                <input type="text" id="custAddress" placeholder="Delivery Address or WhatsApp Location Link *" style="margin-bottom:4px;" />
+                <button type="button" class="btn btn-blue" id="gpsBtn" style="height:36px;white-space:nowrap;">📍 GPS</button>
+              </div>
+              <div id="gpsStatus" style="font-size:11px;color:#0f766e;margin-bottom:8px;"></div>
+            </div>
+            <div id="pickupFields" style="display:none;margin-bottom:8px;padding:9px;border-radius:9px;background:#f0fdf4;color:#166534;font-size:12px;">
+              Customer Pickup selected — collect directly from the counter.
+            </div>
+            <textarea id="orderNotes" rows="2" placeholder="Order notes (optional)"></textarea>
+            <button type="button" class="btn btn-green" id="placeOrderBtn" style="width:100%;padding:11px;font-size:14px;">Place Order</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. MANAGER & AUTO-BILL OCR VIEW -->
+    <div id="managerView" style="display:none;">
+      <div class="grid-equal">
         <div class="card">
-          <h2 style="margin:0 0 8px;font-size:16px;">1. Click Bill Photo → Auto-Detect Dishes &amp; Generate KOT</h2>
-          <label style="font-size:12px;font-weight:700;">Click / Upload Invoice or Bill Photo</label>
+          <h2 style="margin:0 0 8px;font-size:16px;">Click Bill Photo → Auto-Detect Dishes &amp; KOT</h2>
           <input type="file" id="billPhotoInput" accept="image/*" capture="environment" />
           <div id="ocrStatus" style="font-size:12px;color:#2563eb;font-weight:700;margin-bottom:6px;"></div>
           <img id="billPreviewImg" class="bill-thumb" style="display:none;" alt="Bill Preview" />
 
-          <input type="text" id="ordCustName" placeholder="Customer Name *" />
-          <input type="tel" id="ordCustPhone" placeholder="Customer Mobile *" />
-          <input type="text" id="ordWaLoc" placeholder="WhatsApp Current Location Link (from customer)" />
-          <input type="number" id="ordTotal" placeholder="Bill Total Amount (₹)" />
+          <input type="text" id="mgrCustName" placeholder="Customer Name *" />
+          <input type="tel" id="mgrCustPhone" placeholder="Customer Mobile *" />
+          <input type="text" id="mgrWaLoc" placeholder="WhatsApp Current Location Link (from customer)" />
+          <input type="number" id="mgrTotal" placeholder="Bill Total Amount (₹)" />
 
           <div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px;background:#f8fafc;margin-bottom:8px;">
-            <b style="font-size:12px;">Detected / Order Dishes (Auto-detected + quick edit)</b>
+            <b style="font-size:12px;">Detected / Order Dishes</b>
             <div style="display:flex;gap:6px;margin-top:6px;">
-              <input type="text" id="manualDishName" placeholder="Add/correct dish name..." style="margin-bottom:0;" />
+              <input type="text" id="manualDishName" placeholder="Dish name..." style="margin-bottom:0;" />
               <input type="number" id="manualDishQty" value="1" min="1" style="width:72px;margin-bottom:0;" />
               <button type="button" class="btn btn-dark" id="addDishBtn">+ Add</button>
             </div>
@@ -193,49 +200,48 @@
             <div id="draftChecklistPreview" class="checklist-box" style="display:none;"></div>
           </div>
 
-          <textarea id="ordNotes" rows="2" placeholder="Order note (optional)"></textarea>
-          <button type="button" class="btn btn-green" id="createOrderBtn" style="width:100%;padding:11px;font-size:14px;">Create Bill &amp; Push Live KOT</button>
+          <button type="button" class="btn btn-green" id="createBillOrderBtn" style="width:100%;padding:11px;font-size:14px;">Generate Bill &amp; Push Live KOT</button>
         </div>
 
         <div>
           <div class="card">
             <h2 style="margin:0 0 8px;font-size:16px;">Manager Only: Store UPI QR Settings</h2>
-            <p style="margin:0 0 8px;font-size:12px;color:#64748b;">Only Manager can set/modify Store Name &amp; UPI ID; Delivery Boy only generates QRs.</p>
+            <p style="margin:0 0 8px;font-size:12px;color:#64748b;">Only Manager can modify Store Name &amp; UPI ID; Delivery Boy only generates QRs.</p>
             <input type="text" id="cfgStoreName" placeholder="Store Name" />
-            <input type="text" id="cfgUpiId" placeholder="Store UPI ID (e.g. paytm.stvn933@pty)" />
+            <input type="text" id="cfgUpiId" placeholder="Store UPI ID (e.g. yourstore@upi)" />
             <input type="password" id="cfgPin" placeholder="Manager PIN (default: 1234)" />
-            <button type="button" class="btn btn-orange" id="saveUpiBtn" style="width:100%;">Save Store UPI Settings</button>
+            <button type="button" class="btn btn-rose" id="saveUpiBtn" style="width:100%;">Save UPI Settings</button>
           </div>
 
           <div class="card">
-            <h2 style="margin:0 0 6px;font-size:16px;">Role &amp; View Shortcuts</h2>
-            <div id="roleShortcutsBox" style="font-size:12px;line-height:1.8;"></div>
+            <h2 style="margin:0 0 6px;font-size:16px;">Direct Role URLs</h2>
+            <div id="roleUrlsBox" style="font-size:12px;line-height:1.8;"></div>
           </div>
         </div>
       </div>
 
       <div class="card">
-        <h2 style="margin:0 0 8px;font-size:16px;">Live Orders, WhatsApp Drop Pins &amp; Rider GPS</h2>
+        <h2 style="margin:0 0 8px;font-size:16px;">All Orders, Drop Pins &amp; Rider Locations</h2>
         <div id="managerOrdersList"></div>
       </div>
     </div>
 
-    <!-- KITCHEN VIEW -->
+    <!-- 3. KITCHEN KOT VIEW -->
     <div id="kitchenView" style="display:none;">
       <div class="card">
         <h2 style="margin:0 0 4px;font-size:17px;">Kitchen KOT &amp; Compulsory Packing Checklists</h2>
-        <p style="margin:0 0 10px;font-size:12px;color:#64748b;">Update each dish individually (Preparing → Ready → Packed) and verify all mandatory packing items.</p>
+        <p style="margin:0 0 10px;font-size:12px;color:#64748b;">Update each dish individually (Preparing → Ready → Packed) and tick all mandatory packing items.</p>
         <div id="kitchenOrdersList"></div>
       </div>
     </div>
 
-    <!-- DELIVERY BOY VIEW -->
+    <!-- 4. DELIVERY BOY VIEW -->
     <div id="deliveryView" style="display:none;">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
           <div>
             <h2 style="margin:0;font-size:17px;">Delivery Boy Console</h2>
-            <p style="margin:2px 0 0;font-size:12px;color:#64748b;">View WhatsApp drop pin, share live GPS, calculate cash return, or generate UPI QR.</p>
+            <p style="margin:2px 0 0;font-size:12px;color:#64748b;">Share live GPS, view WhatsApp drop pin, calculate cash return, or generate UPI QR.</p>
           </div>
           <span id="gpsLiveBadge" class="badge">GPS Standby</span>
         </div>
@@ -245,49 +251,173 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "chatpata_realtime_kot_delivery_v1";
-    const CHANNEL_NAME = "chatpata_realtime_channel_v1";
+    const STORAGE_KEY = "chatpata_github_complete_v1";
+    const CHANNEL_NAME = "chatpata_github_rt_channel_v1";
+    const DELIVERY_FEE = 30;
+
     const params = new URLSearchParams(window.location.search);
     const TRACK_ID = (params.get("track") || "").trim();
-    const INITIAL_VIEW = ["manager", "kitchen", "delivery"].includes((params.get("view") || "").toLowerCase())
+    const INITIAL_VIEW = ["customer", "manager", "kitchen", "delivery"].includes((params.get("view") || "").toLowerCase())
       ? params.get("view").toLowerCase()
-      : "manager";
+      : "customer";
 
-    const KNOWN_DISH_KEYWORDS = [
-      "Chatpata Burger", "Pure Jain Burger", "Masaledaar Burger", "Dabangg Cheese Burger", "Gabbar Cheese Burger",
-      "Cheese Patty Burger", "Paneer Patty Burger", "Burger",
-      "Margherita", "Farmhouse", "Shahi Cheese Paneer", "Pizza",
-      "Bread Butter", "Bombay Veg. Sandwich", "Cheese Grill Sandwich", "Melting Cheese Sandwich", "Sandwich",
-      "Crunchy Veg Frankie", "Crunchy Paneer Patakha Frankie", "Crunchy Cheese Lava Frankie", "Frankie", "Franky",
-      "Biscuit Pie", "Sabudana Vada", "Sabudana Wada", "Sabudana Khichadi",
-      "Cold Coffee", "Cold Coffie", "Cold Coco", "Coco", "Milkshake", "Thickshake", "Mojito",
-      "Lassi", "Choco Lava", "Brownie", "Kurkure Momos", "Garlic Bread", "French Fries", "Fries"
+    const MENU_CATEGORIES = [
+      { category: "Meal Boxes", items: [
+        { id: "mb-5c", name: "5 Course Meal", desc: "Chatpata Burger + Salted Fries + Choco Brownie/Lava + Mayo Dip + Cold Drink (200 ml)*", variants: [{ label: "Meal Box", price: 199 }] },
+        { id: "mb-ch", name: "Chatpata Meal", desc: "Peri Peri Burger + Peri Peri Fries + Choco Brownie/Lava + Peri Peri Dip + Cold Drink (200 ml)*", variants: [{ label: "Meal Box", price: 199 }] },
+        { id: "mb-fr", name: "Fries Meal", desc: "Salted Fries + Peri Peri Fries + Chipotle Fries + Mayo Dip + Peri Peri Dip + Chipotle Dip", variants: [{ label: "Meal Box", price: 199 }] },
+        { id: "mb-mm", name: "Momo Meal", desc: "Kurkure Momos (4 pcs) + Paneer Momos (4 pcs) + Cheese Momos (4 pcs) + Schezwan Dip + Mayo Dip", variants: [{ label: "Meal Box", price: 249 }] },
+        { id: "mb-sw", name: "So Sweet Meal", desc: "Choco Brownie + Choco Lava + Chocochip Muffin + Blueberry Muffin + Milk Chocolate Dip", variants: [{ label: "Meal Box", price: 249 }] },
+        { id: "mb-jn", name: "Pure Jain Meal", desc: "Pure Jain Burger + Banana Fries + Choco Brownie/Choco Lava + Mayo Dip + Cold Drink (200 ml)*", variants: [{ label: "Meal Box", price: 249 }] }
+      ]},
+      { category: "Best Value Combos", items: [
+        { id: "vc-bs", name: "Best Seller Combo", desc: "3 Chatpata Burger", variants: [{ label: "Combo", price: 99 }] },
+        { id: "vc-mt", name: "Must Try Combo", desc: "2 Cheese Burger", variants: [{ label: "Combo", price: 99 }] },
+        { id: "vc-bv", name: "Best Value Meal", desc: "Chatpata Burger + Salted Fries + Cold Drink (200 ml)", variants: [{ label: "Combo", price: 99 }] },
+        { id: "vc-th", name: "Kuch Thanda Ho Jaye", desc: "2 Cold Coco / 2 Cold Coffee / 2 Lassi", variants: [{ label: "Combo", price: 109 }] },
+        { id: "vc-mi", name: "Kuch Mitha Ho Jaye", desc: "2 Choco Lava / 2 Choco Brownie", variants: [{ label: "Combo", price: 119 }] },
+        { id: "vc-fk", name: "Frankie Combo", desc: "Crunchy Veg Cheese Frankie + Salted Fries + Cold Drink (200 ml)", variants: [{ label: "Combo", price: 149 }] },
+        { id: "vc-fa", name: "Farali Combo", desc: "Sabudana Vada (4 pcs) + Sabudana Khichadi + Sp. Lassi", variants: [{ label: "Combo", price: 159 }] },
+        { id: "vc-sw", name: "Sandwich Combo", desc: "Cheese Paneer Grill Sandwich (2 Bread) + Salted Fries + Cold Drink (500 ml)", variants: [{ label: "Combo", price: 199 }] },
+        { id: "vc-pz", name: "Pizza Combo", desc: "Shahi Cheese Paneer Pizza + Cheese Garlic Bread (4 pcs) + Cold Drink (500 ml)", variants: [{ label: "Combo", price: 299 }] }
+      ]},
+      { category: "Burgers", items: [
+        { id: "bg-cp", name: "Chatpata Burger", desc: "Classic spiced burger", variants: [{ label: "Regular", price: 39 }, { label: "Cheese", price: 59 }] },
+        { id: "bg-jn", name: "Pure Jain Burger", desc: "Banana patty burger", variants: [{ label: "Regular", price: 49 }, { label: "Cheese", price: 69 }] },
+        { id: "bg-ms", name: "Masaledaar Burger", desc: "Schezwan / Korean / Peri Peri / Tandoori / Spicy Garlic / Chipotle", variants: [{ label: "Regular", price: 59 }, { label: "Cheese", price: 79 }] },
+        { id: "bg-db", name: "Dabangg Cheese Burger", desc: "1 Patty + 2 Cheese Slice", variants: [{ label: "Standard", price: 89 }] },
+        { id: "bg-gb", name: "Gabbar Cheese Burger", desc: "2 Patties + 2 Cheese Slice", variants: [{ label: "Standard", price: 99 }] },
+        { id: "bg-chp", name: "Cheese Patty Burger", desc: "Korean / Peri Peri / Tandoori / Spicy Garlic / Chipotle", variants: [{ label: "Regular", price: 99 }, { label: "Cheese", price: 119 }] },
+        { id: "bg-pnp", name: "Paneer Patty Burger", desc: "Korean / Peri Peri / Tandoori / Spicy Garlic / Chipotle", variants: [{ label: "Regular", price: 99 }, { label: "Cheese", price: 119 }] },
+        { id: "bg-cpnp", name: "Cheese Patty & Paneer Patty Burger", desc: "Korean / Peri Peri / Tandoori / Spicy Garlic / Chipotle", variants: [{ label: "Regular", price: 149 }, { label: "Cheese", price: 169 }] }
+      ]},
+      { category: "Cheesy Starters", items: [
+        { id: "cs-tp", name: "Cheese Timepass", desc: "Cheesy snack starter", variants: [{ label: "Standard", price: 69 }] },
+        { id: "cs-bp", name: "Cheese Biscuit Pie (6 Pcs)", desc: "6 pieces cheesy biscuit pie", variants: [{ label: "6 Pcs", price: 99 }] },
+        { id: "cs-gb4", name: "Cheese Garlic Bread (4 Pcs)", desc: "Garlic / Chilly / Gourmet", variants: [{ label: "4 Pcs", price: 149 }] },
+        { id: "cs-gbp", name: "Garlic Bread Platter (6 Pcs)", desc: "6 pieces garlic bread platter", variants: [{ label: "6 Pcs", price: 199 }] }
+      ]},
+      { category: "Raw Sandwich", items: [
+        { id: "rs-bb", name: "Bread Butter", desc: "Classic bread & butter sandwich", variants: [{ label: "Regular", price: 39 }, { label: "Cheese", price: 69 }] },
+        { id: "rs-jam", name: "Bread Butter Jam / Chutney (2 Bread)", desc: "2-bread sandwich with jam or chutney", variants: [{ label: "Regular", price: 49 }, { label: "Cheese", price: 79 }] },
+        { id: "rs-bvs", name: "Bombay Veg. Sandwich", desc: "Mumbai-style raw veg sandwich", variants: [{ label: "Regular", price: 69 }, { label: "Cheese", price: 99 }] }
+      ]},
+      { category: "Jumbo Cheese Grill Sandwich", items: [
+        { id: "jg-cbg", name: "Chatpata / Bombay Veg. Cheese Grill", desc: "Grilled cheese sandwich", variants: [{ label: "2 Bread", price: 99 }, { label: "3 Bread", price: 149 }] },
+        { id: "jg-cpg", name: "Cheese Paneer Grill Sandwich", desc: "Peri Peri / Tandoori / Chipotle", variants: [{ label: "2 Bread", price: 129 }, { label: "3 Bread", price: 159 }] },
+        { id: "jg-mcs", name: "Melting Cheese Sandwich", desc: "Rich melted cheese grill sandwich", variants: [{ label: "Standard", price: 199 }] }
+      ]},
+      { category: "Street Style Cheesy Pizzas - 7\"", items: [
+        { id: "pz-mg", name: "Margherita (7\")", desc: "Classic cheese pizza", variants: [{ label: "Say Cheese", price: 99 }, { label: "Double Cheese", price: 149 }] },
+        { id: "pz-fh", name: "Farmhouse (7\")", desc: "Loaded veggie pizza", variants: [{ label: "Say Cheese", price: 129 }, { label: "Double Cheese", price: 179 }] },
+        { id: "pz-scp", name: "Shahi Cheese Paneer (7\")", desc: "Peri Peri / Tandoori / Chipotle", variants: [{ label: "Say Cheese", price: 159 }, { label: "Double Cheese", price: 199 }] }
+      ]},
+      { category: "French Fries", items: [
+        { id: "ff-sl", name: "Salted Fries / Jain Banana Fries", desc: "Crispy fries", variants: [{ label: "Regular", price: 69 }, { label: "Jain", price: 149 }] },
+        { id: "ff-ms", name: "Masaledaar Fries", desc: "Peri Peri / Chipotle", variants: [{ label: "Regular", price: 79 }, { label: "Jain", price: 149 }] },
+        { id: "ff-cl", name: "Cheesy Loaded Fries", desc: "Korean / Peri Peri / Tandoori / Spicy Garlic / Chipotle", variants: [{ label: "Regular", price: 149 }, { label: "Jain", price: 199 }] }
+      ]},
+      { category: "Frankie / Wrap", items: [
+        { id: "fk-cv", name: "Crunchy Veg Frankie", desc: "Spiced veggie wrap", variants: [{ label: "Regular", price: 69 }, { label: "Cheese", price: 99 }] },
+        { id: "fk-pp", name: "Crunchy Paneer Patakha Frankie", desc: "Paneer wrap", variants: [{ label: "Regular", price: 99 }, { label: "Cheese", price: 129 }] },
+        { id: "fk-cl", name: "Crunchy Cheese Lava Frankie", desc: "Cheese lava wrap", variants: [{ label: "Regular", price: 99 }, { label: "Cheese", price: 129 }] }
+      ]},
+      { category: "Fried Kurkure Momos", items: [
+        { id: "mm-vg", name: "Veg Kurkure Momos (6 Pcs)", desc: "Crispy fried veg momos", variants: [{ label: "6 Pcs", price: 99 }] },
+        { id: "mm-pn", name: "Paneer Kurkure Momos (6 Pcs)", desc: "Crispy fried paneer momos", variants: [{ label: "6 Pcs", price: 139 }] },
+        { id: "mm-ch", name: "Cheese Kurkure Momos (6 Pcs)", desc: "Crispy fried cheese momos", variants: [{ label: "6 Pcs", price: 149 }] }
+      ]},
+      { category: "Fast Special", items: [
+        { id: "fs-sv", name: "Sabudana Vada (4 Pcs)", desc: "Fasting special vada", variants: [{ label: "4 Pcs", price: 69 }] },
+        { id: "fs-sk", name: "Sabudana Khichadi", desc: "Fasting special khichadi", variants: [{ label: "Standard", price: 69 }] },
+        { id: "fs-fr", name: "French Fries / Banana Fries", desc: "Fasting option", variants: [{ label: "Regular", price: 69 }, { label: "Jain", price: 149 }] }
+      ]},
+      { category: "Thanda Matlab", items: [
+        { id: "tm-lck", name: "Lassi / Coco / Cold Coffee", desc: "Chilled drink", variants: [{ label: "Without Ice Cream", price: 59 }, { label: "With Ice Cream", price: 79 }] },
+        { id: "tm-fcc", name: "Farali Cold Coco", desc: "Fasting cold coco", variants: [{ label: "Without Ice Cream", price: 79 }, { label: "With Ice Cream", price: 99 }] },
+        { id: "tm-chc", name: "Choco Coco", desc: "Choco Chips / Oreo / KitKat / Brownie", variants: [{ label: "Without Ice Cream", price: 79 }, { label: "With Ice Cream", price: 99 }] },
+        { id: "tm-mj", name: "Choose Your Mojito", desc: "Virgin / Blue Curacao / Green Apple", variants: [{ label: "Standard", price: 69 }] }
+      ]},
+      { category: "Milkshake & Thickshake", items: [
+        { id: "sh-vn", name: "Vanilla Shake", desc: "Classic vanilla shake", variants: [{ label: "Without Ice Cream", price: 69 }, { label: "With Ice Cream", price: 89 }, { label: "Thickshake", price: 89 }] },
+        { id: "sh-smc", name: "Strawberry / Mango / Choco Chips Shake", desc: "Fruit or choco chips shake", variants: [{ label: "Without Ice Cream", price: 79 }, { label: "With Ice Cream", price: 99 }, { label: "Thickshake", price: 99 }] },
+        { id: "sh-ok", name: "Oreo / KitKat Shake", desc: "Oreo or KitKat shake", variants: [{ label: "Without Ice Cream", price: 89 }, { label: "With Ice Cream", price: 109 }, { label: "Thickshake", price: 109 }] },
+        { id: "sh-nb", name: "Nutella / Biscoff / Brownie Shake", desc: "Premium shake", variants: [{ label: "Without Ice Cream", price: 99 }, { label: "With Ice Cream", price: 119 }, { label: "Thickshake", price: 119 }] }
+      ]},
+      { category: "Dessert", items: [
+        { id: "ds-mf", name: "Muffin (Blueberry / Chocochip)", desc: "Fresh muffin", variants: [{ label: "Without Ice Cream", price: 69 }] },
+        { id: "ds-clb", name: "Choco Lava / Choco Brownie", desc: "Warm chocolate dessert", variants: [{ label: "Without Ice Cream", price: 69 }, { label: "With Ice Cream", price: 99 }] },
+        { id: "ds-lb", name: "Loaded Brownie", desc: "Choco Chips / Oreo / KitKat / Nutella / Biscoff", variants: [{ label: "Without Ice Cream", price: 119 }, { label: "With Ice Cream", price: 149 }] }
+      ]},
+      { category: "Extra", items: [
+        { id: "ex-dip", name: "Extra Dip", desc: "Cheese / Mayo / Spicy Garlic / Chipotle / Peri Peri / Tandoori / Garlic Ranch / Schezwan", variants: [{ label: "Add-On", price: 20 }] },
+        { id: "ex-pcs", name: "Veg Patty / Cheese Slice", desc: "Extra patty or cheese slice", variants: [{ label: "Add-On", price: 20 }] }
+      ]}
     ];
+
+    const ADDONS = [
+      { id: "ao-1", name: "Cheese Dip", price: 20 },
+      { id: "ao-2", name: "Mayo Dip", price: 20 },
+      { id: "ao-3", name: "Spicy Garlic Dip", price: 20 },
+      { id: "ao-4", name: "Chipotle Dip", price: 20 },
+      { id: "ao-5", name: "Peri Peri Dip", price: 20 },
+      { id: "ao-6", name: "Tandoori Dip", price: 20 },
+      { id: "ao-7", name: "Garlic Ranch Dip", price: 20 },
+      { id: "ao-8", name: "Schezwan Dip", price: 20 },
+      { id: "ao-9", name: "Veg Patty", price: 20 },
+      { id: "ao-10", name: "Cheese Slice", price: 20 }
+    ];
+
+    const FULL_MENU_CATALOG = [
+      "5 Course Meal", "Chatpata Meal", "Fries Meal", "Momo Meal", "So Sweet Meal", "Pure Jain Meal",
+      "Best Seller Combo", "Must Try Combo", "Best Value Meal", "Kuch Thanda Ho Jaye",
+      "Kuch Mitha Ho Jaye", "Frankie Combo", "Farali Combo", "Sandwich Combo", "Pizza Combo",
+      "Cheese Patty & Paneer Patty Burger", "Paneer Patty Burger", "Cheese Patty Burger",
+      "Gabbar Cheese Burger", "Dabangg Cheese Burger", "Masaledaar Burger",
+      "Pure Jain Burger", "Chatpata Burger", "Burger",
+      "Garlic Bread Platter", "Cheese Garlic Bread", "Cheese Biscuit Pie", "Cheese Timepass",
+      "Cheese Kurkure Momos", "Paneer Kurkure Momos", "Veg Kurkure Momos", "Kurkure Momos",
+      "Cheesy Loaded Fries", "Masaledaar Fries", "Jain Banana Fries", "Salted Fries", "French Fries", "Fries",
+      "Crunchy Cheese Lava Frankie", "Crunchy Paneer Patakha Frankie", "Crunchy Veg Frankie", "Frankie", "Franky",
+      "Sabudana Khichadi", "Sabudana Vada", "Sabudana Wada",
+      "Melting Cheese Sandwich", "Cheese Paneer Grill Sandwich", "Chatpata Cheese Grill",
+      "Bombay Veg. Cheese Grill", "Bombay Veg. Sandwich", "Bread Butter Jam", "Bread Butter", "Sandwich",
+      "Shahi Cheese Paneer", "Farmhouse", "Margherita", "Pizza",
+      "Farali Cold Coco", "Choco Coco", "Cold Coffee", "Cold Coffie", "Lassi", "Mojito",
+      "Vanilla Shake", "Strawberry Shake", "Mango Shake", "Choco Chips Shake",
+      "Oreo Shake", "KitKat Shake", "Nutella Shake", "Biscoff Shake", "Brownie Shake", "Thickshake", "Milkshake",
+      "Loaded Brownie", "Choco Brownie", "Choco Lava", "Blueberry Muffin", "Chocochip Muffin", "Muffin",
+      "Veg Patty", "Cheese Slice", "Extra Dip"
+    ].sort((a, b) => b.length - a.length);
 
     const rtChannel = ("BroadcastChannel" in window) ? new BroadcastChannel(CHANNEL_NAME) : null;
 
     function loadState() {
       try {
-        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-        if (parsed && Array.isArray(parsed.orders)) return parsed;
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (raw && Array.isArray(raw.orders)) return raw;
       } catch (_) {}
-      return { storeName: "Chatpata", upiId: "paytm.stvn933@pty", managerPin: "1234", orders: [] };
+      return { storeName: "Chatpata", upiId: "yourstore@upi", managerPin: "1234", orders: [] };
     }
 
     let appState = loadState();
+    let orderMode = "DELIVERY";
+    let cart = [];
+    let selectedAddonIds = new Set();
+    let gpsCoords = null;
     let draftDishes = [];
     let draftBillPhotoUrl = "";
     let gpsWatchId = null;
 
-    function saveAndBroadcast() {
+    function saveAndSync() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-      if (rtChannel) rtChannel.postMessage({ type: "STATE_UPDATED", state: appState });
+      if (rtChannel) rtChannel.postMessage({ type: "SYNC_STATE", state: appState });
       renderAllViews();
     }
 
     if (rtChannel) {
       rtChannel.onmessage = (ev) => {
-        if (ev.data && ev.data.type === "STATE_UPDATED" && ev.data.state) {
+        if (ev.data && ev.data.type === "SYNC_STATE" && ev.data.state) {
           appState = ev.data.state;
           renderAllViews();
         }
@@ -311,6 +441,147 @@
       window._tt = setTimeout(() => { el.style.display = "none"; }, 2600);
     }
 
+    function switchNav(view) {
+      ["customer", "manager", "kitchen", "delivery"].forEach((v) => {
+        document.getElementById(`nav${v[0].toUpperCase() + v.slice(1)}`).classList.toggle("active", v === view);
+        document.getElementById(`${v}View`).style.display = v === view ? "block" : "none";
+      });
+    }
+
+    document.getElementById("navCustomer").onclick = () => switchNav("customer");
+    document.getElementById("navManager").onclick = () => switchNav("manager");
+    document.getElementById("navKitchen").onclick = () => switchNav("kitchen");
+    document.getElementById("navDelivery").onclick = () => switchNav("delivery");
+
+    const catSel = document.getElementById("categorySelect");
+    MENU_CATEGORIES.forEach((c) => {
+      const opt = document.createElement("option");
+      opt.value = c.category;
+      opt.textContent = c.category;
+      catSel.appendChild(opt);
+    });
+
+    document.getElementById("addonsContainer").innerHTML = ADDONS.map((a) => `
+      <div class="addon-row">
+        <label><input type="checkbox" class="addon-cb" value="${a.id}" /><span>${a.name}</span></label>
+        <b>₹${a.price}</b>
+      </div>
+    `).join("");
+
+    document.querySelectorAll(".addon-cb").forEach((cb) => {
+      cb.addEventListener("change", () => {
+        if (cb.checked) selectedAddonIds.add(cb.value);
+        else selectedAddonIds.delete(cb.value);
+        renderSummary();
+      });
+    });
+
+    function setOrderMode(mode) {
+      orderMode = mode;
+      const isDel = mode === "DELIVERY";
+      document.getElementById("modeDeliveryBtn").classList.toggle("active", isDel);
+      document.getElementById("modePickupBtn").classList.toggle("active", !isDel);
+      document.getElementById("modeLabel").textContent = isDel ? "Delivery" : "Customer Pickup";
+      document.getElementById("deliveryFields").style.display = isDel ? "block" : "none";
+      document.getElementById("pickupFields").style.display = isDel ? "none" : "block";
+      document.getElementById("deliveryFeeRow").style.display = isDel ? "flex" : "none";
+      renderSummary();
+    }
+
+    document.getElementById("modeDeliveryBtn").onclick = () => setOrderMode("DELIVERY");
+    document.getElementById("modePickupBtn").onclick = () => setOrderMode("PICKUP");
+
+    document.getElementById("gpsBtn").onclick = () => {
+      const st = document.getElementById("gpsStatus");
+      if (!navigator.geolocation) return (st.textContent = "GPS unavailable.");
+      st.textContent = "Fetching location...";
+      navigator.geolocation.getCurrentPosition((pos) => {
+        gpsCoords = { lat: Number(pos.coords.latitude.toFixed(6)), lng: Number(pos.coords.longitude.toFixed(6)) };
+        st.textContent = `GPS: ${gpsCoords.lat}, ${gpsCoords.lng}`;
+      }, (err) => { st.textContent = err.message; });
+    };
+
+    function renderMenu() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const selectedCat = catSel.value;
+      const html = MENU_CATEGORIES
+        .filter((sec) => selectedCat === "ALL" || sec.category === selectedCat)
+        .map((sec) => {
+          const items = sec.items.filter((it) => !q || `${it.name} ${it.desc} ${sec.category}`.toLowerCase().includes(q));
+          if (!items.length) return "";
+          const cards = items.map((it) => {
+            const opts = it.variants.map((v, idx) => `<option value="${idx}">${v.label} — ₹${v.price}</option>`).join("");
+            const minP = Math.min(...it.variants.map((v) => v.price));
+            return `
+              <div class="item-card">
+                <div><div class="item-name">${it.name}</div><div class="item-desc">${it.desc}</div></div>
+                <div>
+                  <select id="var-${it.id}">${opts}</select>
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <b style="font-size:13px;">From ₹${minP}</b>
+                    <button type="button" class="btn btn-rose" onclick="addItem('${sec.category.replace(/'/g, "\\'")}', '${it.id}')">+ Add</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join("");
+          return `<div class="cat-section"><h3 class="cat-title">${sec.category}</h3><div class="menu-grid">${cards}</div></div>`;
+        }).filter(Boolean).join("");
+      document.getElementById("menuSections").innerHTML = html || `<p style="font-size:13px;color:#64748b;">No items found.</p>`;
+    }
+
+    function addItem(category, itemId) {
+      const sec = MENU_CATEGORIES.find((c) => c.category === category);
+      const item = sec?.items.find((i) => i.id === itemId);
+      if (!item) return;
+      const idx = Number(document.getElementById(`var-${item.id}`)?.value || 0);
+      const v = item.variants[idx] || item.variants[0];
+      const key = `${item.id}__${v.label}`;
+      const existing = cart.find((c) => c.key === key);
+      if (existing) existing.qty += 1;
+      else cart.push({ key, id: item.id, name: `${item.name} (${v.label})`, price: v.price, qty: 1, status: "PREPARING" });
+      renderCart();
+      showToast(`Added ${item.name}`);
+    }
+
+    function changeQty(key, delta) {
+      const entry = cart.find((c) => c.key === key);
+      if (!entry) return;
+      entry.qty += delta;
+      if (entry.qty <= 0) cart = cart.filter((c) => c.key !== key);
+      renderCart();
+    }
+
+    function renderCart() {
+      const el = document.getElementById("cartItems");
+      if (!cart.length) {
+        el.innerHTML = `<span style="color:#64748b;">Your cart is empty.</span>`;
+        renderSummary();
+        return;
+      }
+      el.innerHTML = cart.map((c) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #f1f5f9;">
+          <div><b>${c.name}</b><br><span style="font-size:12px;color:#475569;">₹${c.price} × ${c.qty}</span></div>
+          <div style="display:flex;gap:4px;">
+            <button type="button" class="btn btn-light" onclick="changeQty('${c.key}', -1)">-</button>
+            <button type="button" class="btn btn-light" onclick="changeQty('${c.key}', 1)">+</button>
+          </div>
+        </div>
+      `).join("");
+      renderSummary();
+    }
+
+    function renderSummary() {
+      const sub = cart.reduce((s, c) => s + c.price * c.qty, 0);
+      const addons = ADDONS.filter((a) => selectedAddonIds.has(a.id));
+      const addTot = addons.reduce((s, a) => s + a.price, 0);
+      const fee = orderMode === "DELIVERY" && (sub + addTot) > 0 ? DELIVERY_FEE : 0;
+      document.getElementById("subtotalText").textContent = `₹${sub.toFixed(2)}`;
+      document.getElementById("addonsText").textContent = `₹${addTot.toFixed(2)}`;
+      document.getElementById("deliveryFeeText").textContent = `₹${fee.toFixed(2)}`;
+      document.getElementById("grandTotalText").textContent = `₹${(sub + addTot + fee).toFixed(2)}`;
+    }
+
     function computeChecklist(items) {
       const counts = {};
       const add = (label, qty) => {
@@ -330,54 +601,94 @@
           add("Ketchup Sachet", 4 * q);
           add("Green Chutney", 1 * q);
         }
-        if (name.includes("frankie") || name.includes("franky") || name.includes("wrap")) {
-          add("Ketchup Sachet", 2 * q);
-        }
-        if (name.includes("biscuit pie") || name.includes("sabudana wada") || name.includes("sabudana vada")) {
-          add("Green Chutney", 1 * q);
-        }
-        if (name.includes("cold coffee") || name.includes("cold coffie") || name.includes("coco") || name.includes("milkshake") || name.includes("mojito")) {
-          add("Small Straw", 1 * q);
-        }
+        if (name.includes("frankie") || name.includes("franky") || name.includes("wrap")) add("Ketchup Sachet", 2 * q);
+        if (name.includes("biscuit pie") || name.includes("sabudana wada") || name.includes("sabudana vada")) add("Green Chutney", 1 * q);
+        if (name.includes("cold coffee") || name.includes("cold coffie") || name.includes("coco") || name.includes("milkshake") || name.includes("mojito")) add("Small Straw", 1 * q);
         if (name.includes("thickshake") || name.includes("thick shake")) {
           add("Big Straw", 1 * q);
           add("Big Spoon", 1 * q);
         }
-        if (name.includes("lassi") || name.includes("khichadi") || name.includes("khichdi")) {
-          add("Big Spoon", 1 * q);
-        }
-        if (name.includes("choco lava") || name.includes("brownie")) {
-          add("Small Spoon", 1 * q);
-        }
+        if (name.includes("lassi") || name.includes("khichadi") || name.includes("khichdi")) add("Big Spoon", 1 * q);
+        if (name.includes("choco lava") || name.includes("brownie")) add("Small Spoon", 1 * q);
       });
       return Object.keys(counts).map((k) => ({ label: k, qty: counts[k], checked: false }));
     }
 
-    function detectDishesFromOcrText(rawText) {
-      const lines = String(rawText || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    document.getElementById("placeOrderBtn").onclick = () => {
+      if (!cart.length) return showToast("Add at least one item.");
+      const name = document.getElementById("custName").value.trim();
+      const phone = document.getElementById("custPhone").value.trim();
+      const address = document.getElementById("custAddress").value.trim();
+      const notes = document.getElementById("orderNotes").value.trim();
+      if (!name || !phone) return showToast("Name and mobile number required.");
+      if (orderMode === "DELIVERY" && !address) return showToast("Delivery address or WhatsApp location required.");
+
+      const addons = ADDONS.filter((a) => selectedAddonIds.has(a.id));
+      const sub = cart.reduce((s, c) => s + c.price * c.qty, 0);
+      const addTot = addons.reduce((s, a) => s + a.price, 0);
+      const fee = orderMode === "DELIVERY" ? DELIVERY_FEE : 0;
+      const items = cart.map((c) => ({ name: c.name, qty: c.qty, status: "PREPARING" }));
+
+      const orderId = "ORD-" + Math.floor(100000 + Math.random() * 900000);
+      appState.orders.unshift({
+        id: orderId,
+        createdAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        mode: orderMode,
+        status: "PREPARING",
+        customerName: name,
+        customerPhone: phone,
+        whatsappLocation: orderMode === "DELIVERY" ? address : "Customer Pickup at Counter",
+        customerCoords: orderMode === "DELIVERY" ? gpsCoords : null,
+        billPhotoUrl: "",
+        items,
+        addons: addons.map((a) => ({ name: a.name, price: a.price })),
+        checklist: computeChecklist(items),
+        totalAmount: sub + addTot + fee,
+        riderCoords: null,
+        cashCollected: 0,
+        cashReturned: 0,
+        notes
+      });
+
+      cart = [];
+      selectedAddonIds.clear();
+      document.querySelectorAll(".addon-cb").forEach((cb) => { cb.checked = false; });
+      renderCart();
+      saveAndSync();
+      showToast(`Order ${orderId} placed!`);
+    };
+
+    function detectDishesFromText(text) {
+      const lines = String(text || "")
+        .split(/\r?\n/)
+        .map((l) => l.replace(/[|•*]/g, " ").replace(/\s+/g, " ").trim())
+        .filter(Boolean);
+
       const found = [];
+      const seen = new Set();
 
-      lines.forEach((line) => {
+      for (const line of lines) {
         const lower = line.toLowerCase();
-        const qtyMatch = line.match(/(?:\b|x)(\d{1,2})(?:\b|x)/i);
-        const qty = qtyMatch ? Math.max(1, Math.min(30, Number(qtyMatch[1]))) : 1;
+        const qMatch = line.match(/\b(\d{1,2})\s*(?:x|pcs?|pc|nos?|no)?\b/i) || line.match(/(?:x|\*)\s*(\d{1,2})\b/i);
+        const qty = qMatch ? Math.max(1, Math.min(30, Number(qMatch[1]))) : 1;
 
-        for (const kw of KNOWN_DISH_KEYWORDS) {
+        for (const kw of FULL_MENU_CATALOG) {
           if (lower.includes(kw.toLowerCase())) {
-            const cleanName = line.replace(/[₹$]/g, "").replace(/\b\d+(\.\d{1,2})?\b/g, "").trim();
-            found.push({
-              name: cleanName.length >= 3 && cleanName.length <= 55 ? cleanName : kw,
-              qty,
-              status: "PREPARING"
-            });
+            const key = `${kw.toLowerCase()}__${qty}`;
+            if (!seen.has(key)) {
+              seen.add(key);
+              found.push({ name: kw, qty, status: "PREPARING" });
+            }
             break;
           }
         }
-      });
+      }
 
-      const amtMatches = [...String(rawText || "").matchAll(/(?:total|grand|net|amount|rs\.?|₹)\s*[:\-]?\s*(\d+(?:\.\d{1,2})?)/gi)];
-      const detectedTotal = amtMatches.length ? Number(amtMatches[amtMatches.length - 1][1]) : 0;
-      return { dishes: found, total: detectedTotal };
+      const amtMatches = [
+        ...String(text || "").matchAll(/(?:grand\s*total|net\s*payable|total\s*amt|total|amount|rs\.?|₹)\s*[:\-]?\s*(\d+(?:\.\d{1,2})?)/gi)
+      ];
+      const total = amtMatches.length ? Number(amtMatches[amtMatches.length - 1][1]) : 0;
+      return { dishes: found, total };
     }
 
     document.getElementById("billPhotoInput").onchange = async (e) => {
@@ -392,23 +703,23 @@
       };
       reader.readAsDataURL(file);
 
-      const statusEl = document.getElementById("ocrStatus");
-      statusEl.textContent = "Auto-detecting dishes from bill photo...";
+      const st = document.getElementById("ocrStatus");
+      st.textContent = "Auto-detecting dishes from bill photo...";
       try {
-        const result = await Tesseract.recognize(file, "eng");
-        const { dishes, total } = detectDishesFromOcrText(result.data.text || "");
+        const res = await Tesseract.recognize(file, "eng");
+        const { dishes, total } = detectDishesFromText(res.data.text || "");
         if (dishes.length) {
           draftDishes = dishes;
           renderDraft();
-          statusEl.textContent = `Auto-detected ${dishes.length} dish(es). Review or adjust below.`;
+          st.textContent = `Auto-detected ${dishes.length} dish(es).`;
         } else {
-          statusEl.textContent = "No known dish names read clearly—add or edit dishes below.";
+          st.textContent = "No dishes detected automatically—add/edit below.";
         }
-        if (total > 0 && !document.getElementById("ordTotal").value) {
-          document.getElementById("ordTotal").value = total;
+        if (total > 0 && !document.getElementById("mgrTotal").value) {
+          document.getElementById("mgrTotal").value = total;
         }
       } catch (_) {
-        statusEl.textContent = "OCR unavailable offline—add dishes manually below.";
+        st.textContent = "OCR offline—add dishes below.";
       }
     };
 
@@ -418,31 +729,29 @@
         <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #e2e8f0;gap:6px;">
           <span><b>${d.name}</b> × ${d.qty}</span>
           <div style="display:flex;gap:4px;">
-            <button type="button" class="btn btn-light" onclick="stepDraftQty(${idx}, -1)">-</button>
-            <button type="button" class="btn btn-light" onclick="stepDraftQty(${idx}, 1)">+</button>
-            <button type="button" class="btn btn-light" onclick="removeDraftDish(${idx})">×</button>
+            <button type="button" class="btn btn-light" onclick="stepDraft(${idx}, -1)">-</button>
+            <button type="button" class="btn btn-light" onclick="stepDraft(${idx}, 1)">+</button>
+            <button type="button" class="btn btn-light" onclick="delDraft(${idx})">×</button>
           </div>
         </div>
       `).join("") || `<span style="color:#64748b;">No dishes added yet.</span>`;
 
       const cl = computeChecklist(draftDishes);
       const box = document.getElementById("draftChecklistPreview");
-      if (!cl.length) {
-        box.style.display = "none";
-      } else {
+      if (!cl.length) box.style.display = "none";
+      else {
         box.style.display = "block";
         box.innerHTML = `<b style="font-size:12px;">Compulsory Kitchen Packing Checklist:</b><br>` +
           cl.map((c) => `<span style="display:inline-block;margin:3px 8px 0 0;font-size:12px;">• ${c.qty} × ${c.label}</span>`).join("");
       }
     }
 
-    function stepDraftQty(idx, delta) {
+    function stepDraft(idx, delta) {
       if (!draftDishes[idx]) return;
       draftDishes[idx].qty = Math.max(1, draftDishes[idx].qty + delta);
       renderDraft();
     }
-
-    function removeDraftDish(idx) {
+    function delDraft(idx) {
       draftDishes.splice(idx, 1);
       renderDraft();
     }
@@ -457,90 +766,86 @@
       renderDraft();
     };
 
-    document.getElementById("createOrderBtn").onclick = () => {
+    document.getElementById("createBillOrderBtn").onclick = () => {
       if (!draftDishes.length) return showToast("Add or detect at least one dish.");
       const orderId = "ORD-" + Math.floor(100000 + Math.random() * 900000);
-      const newOrder = {
+      appState.orders.unshift({
         id: orderId,
         createdAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        mode: "DELIVERY",
         status: "PREPARING",
-        customerName: document.getElementById("ordCustName").value.trim() || "Customer",
-        customerPhone: document.getElementById("ordCustPhone").value.trim(),
-        whatsappLocation: document.getElementById("ordWaLoc").value.trim(),
+        customerName: document.getElementById("mgrCustName").value.trim() || "Customer",
+        customerPhone: document.getElementById("mgrCustPhone").value.trim(),
+        whatsappLocation: document.getElementById("mgrWaLoc").value.trim(),
+        customerCoords: null,
         billPhotoUrl: draftBillPhotoUrl,
         items: draftDishes.slice(),
+        addons: [],
         checklist: computeChecklist(draftDishes),
-        totalAmount: Number(document.getElementById("ordTotal").value || 0),
+        totalAmount: Number(document.getElementById("mgrTotal").value || 0),
         riderCoords: null,
         cashCollected: 0,
         cashReturned: 0,
-        notes: document.getElementById("ordNotes").value.trim()
-      };
-      appState.orders.unshift(newOrder);
+        notes: ""
+      });
       draftDishes = [];
       draftBillPhotoUrl = "";
       document.getElementById("billPreviewImg").style.display = "none";
       document.getElementById("ocrStatus").textContent = "";
-      document.getElementById("ordCustName").value = "";
-      document.getElementById("ordCustPhone").value = "";
-      document.getElementById("ordWaLoc").value = "";
-      document.getElementById("ordTotal").value = "";
-      document.getElementById("ordNotes").value = "";
       renderDraft();
-      saveAndBroadcast();
-      showToast(`Order ${orderId} pushed live!`);
+      saveAndSync();
+      showToast(`Bill & KOT ${orderId} created!`);
     };
 
     document.getElementById("saveUpiBtn").onclick = () => {
-      const pin = document.getElementById("cfgPin").value.trim();
-      if (pin !== (appState.managerPin || "1234")) {
-        return showToast("Manager PIN incorrect (default: 1234).");
+      if (document.getElementById("cfgPin").value.trim() !== (appState.managerPin || "1234")) {
+        return showToast("Wrong Manager PIN (default: 1234).");
       }
       appState.storeName = document.getElementById("cfgStoreName").value.trim() || appState.storeName;
       appState.upiId = document.getElementById("cfgUpiId").value.trim() || appState.upiId;
-      saveAndBroadcast();
-      showToast("Store UPI QR settings saved");
+      saveAndSync();
+      showToast("Store UPI settings saved");
     };
 
     function setDishStatus(orderId, idx, status) {
       const ord = appState.orders.find((o) => o.id === orderId);
       if (!ord || !ord.items[idx]) return;
       ord.items[idx].status = status;
-      saveAndBroadcast();
+      saveAndSync();
     }
 
-    function toggleCheckItem(orderId, idx) {
+    function toggleCheck(orderId, idx) {
       const ord = appState.orders.find((o) => o.id === orderId);
       if (!ord || !ord.checklist[idx]) return;
       ord.checklist[idx].checked = !ord.checklist[idx].checked;
-      saveAndBroadcast();
+      saveAndSync();
     }
 
     function setOrderStatus(orderId, status) {
       const ord = appState.orders.find((o) => o.id === orderId);
       if (!ord) return;
       if (status === "READY" && ord.checklist.some((c) => !c.checked)) {
-        return showToast("Tick all compulsory packing items first!");
+        return showToast("Tick all compulsory packing checklist items first!");
       }
       ord.status = status;
       if (status === "DELIVERED") stopGps();
-      saveAndBroadcast();
+      saveAndSync();
       showToast(`${orderId} → ${status}`);
     }
 
     function startRiderGps(orderId) {
-      if (!navigator.geolocation) return showToast("GPS not supported.");
+      if (!navigator.geolocation) return showToast("GPS unavailable.");
       stopGps();
       setOrderStatus(orderId, "OUT_FOR_DELIVERY");
-      document.getElementById("gpsLiveBadge").textContent = "GPS Sharing Live";
+      document.getElementById("gpsLiveBadge").textContent = "GPS Live";
       gpsWatchId = navigator.geolocation.watchPosition((pos) => {
         const lat = Number(pos.coords.latitude.toFixed(6));
         const lng = Number(pos.coords.longitude.toFixed(6));
-        document.getElementById("gpsLiveBadge").textContent = `Live: ${lat}, ${lng}`;
+        document.getElementById("gpsLiveBadge").textContent = `GPS: ${lat}, ${lng}`;
         const ord = appState.orders.find((o) => o.id === orderId);
         if (ord) {
           ord.riderCoords = { lat, lng };
-          saveAndBroadcast();
+          saveAndSync();
         }
       }, () => {}, { enableHighAccuracy: true, maximumAge: 4000 });
     }
@@ -553,31 +858,38 @@
       document.getElementById("gpsLiveBadge").textContent = "GPS Standby";
     }
 
-    function showQrForOrder(orderId, amount) {
+    function showPaymentQr(orderId, amount) {
       const upiUrl = `upi://pay?pa=${encodeURIComponent(appState.upiId)}&pn=${encodeURIComponent(appState.storeName)}&am=${Number(amount).toFixed(2)}&cu=INR&tn=${encodeURIComponent(orderId)}`;
-      const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(upiUrl)}`;
-      const box = document.getElementById(`qr-${orderId}`);
-      if (box) {
-        box.innerHTML = `<div class="qr-box"><b>Pay ₹${Number(amount).toFixed(2)}</b><br><span style="font-size:11px;color:#475569;">UPI: ${appState.upiId}</span><br><img src="${qrSrc}" style="margin-top:8px;width:150px;height:150px;" alt="UPI QR" /></div>`;
+      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(upiUrl)}`;
+      const el = document.getElementById(`qr-${orderId}`);
+      if (el) {
+        el.innerHTML = `<div class="qr-box"><b>Pay ₹${Number(amount).toFixed(2)}</b><br><span style="font-size:11px;color:#475569;">UPI: ${appState.upiId}</span><br><img src="${qrUrl}" style="margin-top:8px;width:150px;height:150px;" alt="UPI QR" /></div>`;
       }
     }
 
-    function saveCashPayment(orderId, totalAmount) {
+    function saveCashReturn(orderId, totalAmount) {
       const ord = appState.orders.find((o) => o.id === orderId);
       if (!ord) return;
       const collected = Number(document.getElementById(`cash-${orderId}`).value || 0);
       ord.cashCollected = collected;
       ord.cashReturned = Math.max(0, collected - Number(totalAmount || 0));
-      saveAndBroadcast();
+      saveAndSync();
       showToast(`Return amount: ₹${ord.cashReturned.toFixed(2)}`);
     }
 
-    function buildOrderCard(o, roleView) {
+    function renderOrderCard(o, roleView) {
       const base = window.location.href.split("?")[0];
-      const trackUrl = `${base}?track=${o.id}`;
-      const waLink = o.whatsappLocation ? ` • <a href="${o.whatsappLocation}" target="_blank" rel="noopener" style="color:#16a34a;font-weight:700;">WhatsApp Drop Location</a>` : "";
-      const riderLink = o.riderCoords ? ` • <a href="https://www.google.com/maps?q=${o.riderCoords.lat},${o.riderCoords.lng}" target="_blank" rel="noopener" style="color:#2563eb;font-weight:700;">Live Rider Location</a>` : "";
-      const billImg = o.billPhotoUrl ? `<img src="${o.billPhotoUrl}" class="bill-thumb" alt="Bill Preview" />` : "";
+      const trackLink = `${base}?track=${o.id}`;
+      const isWaUrl = /^https?:\/\//i.test(String(o.whatsappLocation || "").trim());
+      const locHtml = o.whatsappLocation
+        ? (isWaUrl
+          ? ` • <a href="${o.whatsappLocation}" target="_blank" rel="noopener" style="color:#16a34a;font-weight:700;">WhatsApp Drop Pin</a>`
+          : ` • <span>${o.whatsappLocation}</span>`)
+        : "";
+      const riderHtml = o.riderCoords
+        ? ` • <a href="https://www.google.com/maps?q=${o.riderCoords.lat},${o.riderCoords.lng}" target="_blank" rel="noopener" style="color:#2563eb;font-weight:700;">Live Rider GPS</a>`
+        : "";
+      const billHtml = o.billPhotoUrl ? `<img src="${o.billPhotoUrl}" class="bill-thumb" alt="Bill" />` : "";
 
       const dishesHtml = (o.items || []).map((d, idx) => `
         <div class="dish-row">
@@ -592,25 +904,25 @@
       `).join("");
 
       const checklistHtml = (roleView === "kitchen" || roleView === "manager") && (o.checklist || []).length
-        ? `<div class="checklist-box"><b style="font-size:12px;">Compulsory Packing Checklist:</b>` +
+        ? `<div class="checklist-box"><b style="font-size:12px;">Compulsory Packing Checklist (Kitchen Only):</b>` +
           o.checklist.map((c, idx) => `
             <label class="check-item">
-              <input type="checkbox" ${c.checked ? "checked" : ""} onchange="toggleCheckItem('${o.id}', ${idx})" />
+              <input type="checkbox" ${c.checked ? "checked" : ""} onchange="toggleCheck('${o.id}', ${idx})" />
               <span>${c.qty} × ${c.label}</span>
             </label>
           `).join("") + `</div>`
         : "";
 
-      const deliveryBox = roleView === "delivery" || roleView === "manager" ? `
+      const deliveryHtml = roleView === "delivery" || roleView === "manager" ? `
         <div style="margin-top:10px;padding:10px;background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;">
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
-            <button type="button" class="btn btn-orange" onclick="startRiderGps('${o.id}')">Start Delivery &amp; Share Live GPS</button>
-            <button type="button" class="btn btn-blue" onclick="showQrForOrder('${o.id}', ${o.totalAmount})">Generate Payment QR</button>
+            <button type="button" class="btn btn-rose" onclick="startRiderGps('${o.id}')">Start Delivery &amp; Share GPS</button>
+            <button type="button" class="btn btn-blue" onclick="showPaymentQr('${o.id}', ${o.totalAmount})">Generate Payment QR</button>
             <button type="button" class="btn btn-green" onclick="setOrderStatus('${o.id}', 'DELIVERED')">Mark Delivered (Close Link)</button>
           </div>
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
             <input type="number" id="cash-${o.id}" value="${o.cashCollected || ""}" placeholder="Cash Collected (₹)" style="width:155px;margin-bottom:0;" />
-            <button type="button" class="btn btn-dark" onclick="saveCashPayment('${o.id}', ${o.totalAmount})">Calculate Return</button>
+            <button type="button" class="btn btn-dark" onclick="saveCashReturn('${o.id}', ${o.totalAmount})">Calculate Return</button>
             <span style="font-size:12px;font-weight:700;">Return: ₹${Number(o.cashReturned || 0).toFixed(2)}</span>
           </div>
           <div id="qr-${o.id}"></div>
@@ -622,68 +934,64 @@
             <div><b>${o.id}</b> • <span class="badge">${o.status}</span></div>
             <b>₹${Number(o.totalAmount).toFixed(2)}</b>
           </div>
-          <div style="font-size:12px;margin-top:4px;"><b>${o.customerName}</b> (${o.customerPhone}) • ${o.createdAt}${waLink}${riderLink}</div>
-          <div style="font-size:11px;margin:4px 0;">Customer Tracking Link: <a href="${trackUrl}" target="_blank" rel="noopener">${trackUrl}</a></div>
-          ${billImg}
+          <div style="font-size:12px;margin-top:4px;"><b>${o.customerName}</b> (${o.customerPhone}) • ${o.createdAt}${locHtml}${riderHtml}</div>
+          <div style="font-size:11px;margin:4px 0;">Customer Tracking Link: <a href="${trackLink}" target="_blank" rel="noopener">${trackLink}</a></div>
+          ${billHtml}
           <div style="margin-top:8px;">${dishesHtml}</div>
           ${checklistHtml}
           ${roleView === "kitchen" ? `<div style="margin-top:8px;"><button type="button" class="btn btn-green" onclick="setOrderStatus('${o.id}', 'READY')">Mark Order Ready</button></div>` : ""}
-          ${deliveryBox}
+          ${deliveryHtml}
         </div>
       `;
     }
 
-    function switchTab(tab) {
-      document.getElementById("tabManager").classList.toggle("active", tab === "manager");
-      document.getElementById("tabKitchen").classList.toggle("active", tab === "kitchen");
-      document.getElementById("tabDelivery").classList.toggle("active", tab === "delivery");
-      document.getElementById("managerView").style.display = tab === "manager" ? "block" : "none";
-      document.getElementById("kitchenView").style.display = tab === "kitchen" ? "block" : "none";
-      document.getElementById("deliveryView").style.display = tab === "delivery" ? "block" : "none";
-    }
-
-    document.getElementById("tabManager").onclick = () => switchTab("manager");
-    document.getElementById("tabKitchen").onclick = () => switchTab("kitchen");
-    document.getElementById("tabDelivery").onclick = () => switchTab("delivery");
-
     function renderAllViews() {
-      document.getElementById("storeHeaderTitle").textContent = `${appState.storeName} — Auto-Bill KOT & Live Delivery`;
+      document.getElementById("headerStoreName").textContent = `${appState.storeName} — GitHub Ordering, KOT & Delivery`;
       document.getElementById("cfgStoreName").value = appState.storeName || "";
       document.getElementById("cfgUpiId").value = appState.upiId || "";
 
       const base = window.location.href.split("?")[0];
-      document.getElementById("roleShortcutsBox").innerHTML = `
-        <div><b>Manager View:</b> <a href="${base}?view=manager">${base}?view=manager</a></div>
-        <div><b>Kitchen View:</b> <a href="${base}?view=kitchen">${base}?view=kitchen</a></div>
-        <div><b>Delivery Boy View:</b> <a href="${base}?view=delivery">${base}?view=delivery</a></div>
+      document.getElementById("roleUrlsBox").innerHTML = `
+        <div><b>Customer Menu:</b> <a href="${base}?view=customer">${base}?view=customer</a></div>
+        <div><b>Manager &amp; Bill OCR:</b> <a href="${base}?view=manager">${base}?view=manager</a></div>
+        <div><b>Kitchen KOT:</b> <a href="${base}?view=kitchen">${base}?view=kitchen</a></div>
+        <div><b>Delivery Boy:</b> <a href="${base}?view=delivery">${base}?view=delivery</a></div>
       `;
 
       if (TRACK_ID) {
-        document.getElementById("navTabs").style.display = "none";
-        document.getElementById("managerView").style.display = "none";
-        document.getElementById("kitchenView").style.display = "none";
-        document.getElementById("deliveryView").style.display = "none";
+        document.getElementById("mainNav").style.display = "none";
+        ["customer", "manager", "kitchen", "delivery"].forEach((v) => {
+          document.getElementById(`${v}View`).style.display = "none";
+        });
         const box = document.getElementById("customerTrackView");
         box.style.display = "block";
         const ord = appState.orders.find((o) => o.id === TRACK_ID);
         if (!ord) {
           box.innerHTML = `<div class="card"><h2>Order Not Found</h2></div>`;
         } else if (ord.status === "DELIVERED") {
-          box.innerHTML = `<div class="card"><h2>Order Delivered</h2><p>This order has been delivered. The tracking link is now closed.</p></div>`;
+          box.innerHTML = `<div class="card"><h2>Order Delivered</h2><p>This order has been delivered. The customer tracking link is now closed.</p></div>`;
         } else {
-          box.innerHTML = `<div class="card"><h2>Live Tracking — ${ord.id}</h2>${buildOrderCard(ord, "customer")}</div>`;
+          box.innerHTML = `<div class="card"><h2>Live Order Tracking — ${ord.id}</h2>${renderOrderCard(ord, "customer")}</div>`;
         }
         return;
       }
 
-      document.getElementById("managerOrdersList").innerHTML = appState.orders.map((o) => buildOrderCard(o, "manager")).join("") || `<p style="font-size:13px;color:#64748b;">No orders yet.</p>`;
-      const kitList = appState.orders.filter((o) => ["PREPARING", "PENDING"].includes(o.status));
-      document.getElementById("kitchenOrdersList").innerHTML = kitList.map((o) => buildOrderCard(o, "kitchen")).join("") || `<p style="font-size:13px;color:#64748b;">No pending kitchen KOTs.</p>`;
-      const delList = appState.orders.filter((o) => o.status !== "DELIVERED");
-      document.getElementById("deliveryOrdersList").innerHTML = delList.map((o) => buildOrderCard(o, "delivery")).join("") || `<p style="font-size:13px;color:#64748b;">No active deliveries.</p>`;
+      document.getElementById("customerOrdersList").innerHTML = appState.orders.map((o) => renderOrderCard(o, "customer")).join("") || `<p style="font-size:13px;color:#64748b;">No orders yet.</p>`;
+      document.getElementById("managerOrdersList").innerHTML = appState.orders.map((o) => renderOrderCard(o, "manager")).join("") || `<p style="font-size:13px;color:#64748b;">No orders yet.</p>`;
+
+      const kitOrders = appState.orders.filter((o) => ["PREPARING", "PENDING"].includes(o.status));
+      document.getElementById("kitchenOrdersList").innerHTML = kitOrders.map((o) => renderOrderCard(o, "kitchen")).join("") || `<p style="font-size:13px;color:#64748b;">No pending kitchen KOTs.</p>`;
+
+      const delOrders = appState.orders.filter((o) => o.status !== "DELIVERED");
+      document.getElementById("deliveryOrdersList").innerHTML = delOrders.map((o) => renderOrderCard(o, "delivery")).join("") || `<p style="font-size:13px;color:#64748b;">No active deliveries.</p>`;
     }
 
-    switchTab(INITIAL_VIEW);
+    document.getElementById("searchInput").oninput = renderMenu;
+    catSel.onchange = renderMenu;
+
+    switchNav(INITIAL_VIEW);
+    renderMenu();
+    renderCart();
     renderDraft();
     renderAllViews();
   </script>
